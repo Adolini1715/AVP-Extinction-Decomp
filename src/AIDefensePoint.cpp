@@ -1,0 +1,202 @@
+/* AVPE-INDEX BEGIN
+ * AIDefensePoint.cpp - AvP: Extinction decompilation
+ * File name: name inferred from its main class. Placement evidence: inferred 4, filled-xbox 1, sinit-class 1
+ * 6 functions. Status: [lifted] runs the translated original; [decomp] has a
+ * C++ body below; [verified] that body matched the original (verified.json).
+ *
+ *   0x00019C00  GAIDefensePoint::Create(GObject *, HGOBJECT, ClassTypeEn [verified] [in: ecx,edx; pops 12]
+ *   0x00019C50  GAIDefensePoint::IsDerivedFromClassId(unsigned int)      [verified] [pops 4]
+ *   0x00019C80  sub_00019C80                                             [lifted]  [in: eax; pops 0; returns eax]
+ *   0x00019CD0  GAIDefensePoint::SpecifyEditable(EditableInfo * &)       [verified] [in: eax; pops 4]
+ *   0x00019DA0  GAIDefensePoint::GetRandomPos()                          [lifted]  [in: esi; pops 0; returns eax]
+ *   0x0015D630  sub_0015D630                                             [verified] [pops 0]
+ * AVPE-INDEX END */
+#include "avpe/guest.h"
+#include "avpe/classes.h"
+using namespace avpe;
+
+#include "avpe/guest.h"
+#include "avpe/lifted.h"
+using namespace avpe;
+extern "C" {
+#define eax g_eax
+#define ecx g_ecx
+#define edx g_edx
+#define ebx g_ebx
+#define esi g_esi
+#define edi g_edi
+#define esp g_esp
+/* 0x00019DA0  GetRandomPos__15GAIDefensePointFv
+ * Mechanical translation (tools/transpile.py): the lifter's semantics,
+ * not yet rewritten by hand. */
+void sub_00019DA0(void)
+{
+    avpe_verify_enter(0x00019DA0);
+    #define fp_push(v) do { double _fp_value = (v); \
+        g_fp_top = (g_fp_top + 7u) & 7u; \
+        g_fp_stack[g_fp_top] = _fp_value; } while (0)
+    #define fp_pop() (g_fp_top = (g_fp_top + 1u) & 7u)
+    #define fp_top() g_fp_stack[g_fp_top]
+    #define fp_st(i) g_fp_stack[(g_fp_top + (i)) & 7u]
+    #define fp_st1() fp_st(1)
+
+    esp = esp - 8;
+    eax = MEM32(esi);
+    PUSH32(esp, edi);
+    ecx = esi;
+    { uint32_t _icall_esp = g_esp;
+    { uint32_t _icall_target = MEM32(eax + 0x4C); PUSH32(esp, 0x00019DABu); RECOMP_ICALL_SAFE_AT(_icall_target, _icall_esp, 0x00019DA8u); } /* indirect call */
+    }
+
+    fp_push(MEMF(esi + 0x68)); /* fld float */
+    edx = MEM32(eax);
+    fp_top() = RECOMP_FP_PC(fp_top() + fp_top()); /* fadd st(0), st(0) */
+    edi = esi + 0x6C;
+    ecx = edi;
+    MEM32(ecx) = edx;
+    MEMF(esp + 4) = (float)fp_top(); fp_pop(); /* fstp */
+    edx = MEM32(eax + 4);
+    MEM32(ecx + 4) = edx;
+    eax = MEM32(eax + 8);
+    MEM32(ecx + 8) = eax;
+    PUSH32(esp, 0x00019DCEu); RECOMP_ABI_CALL(0x001475B7u, lfn(0x001475B7u)); /* call 0x001475B7 */
+
+    MEM32(esp + 8) = eax;
+    fp_push((double)SMEM32(esp + 8)); /* fild */
+    fp_top() = RECOMP_FP_PC(fp_top() * MEMF(0x251F64)); /* fmul dword ptr [0x251f64] */
+    fp_top() = RECOMP_FP_PC(fp_top() * MEMF(esp + 4)); /* fmul dword ptr [esp + 4] */
+    fp_push(MEMF(edi)); /* fld float */
+    fp_top() = RECOMP_FP_PC(fp_top() - MEMF(esi + 0x68)); /* fsub dword ptr [esi + 0x68] */
+    fp_top() = RECOMP_FP_PC(fp_top() + fp_st1()); /* fadd st(1) */
+    MEMF(edi) = (float)fp_top(); fp_pop(); /* fstp */
+    fp_pop(); /* fstp st(0) */
+    PUSH32(esp, 0x00019DF0u); RECOMP_ABI_CALL(0x001475B7u, lfn(0x001475B7u)); /* call 0x001475B7 */
+
+    MEM32(esp + 8) = eax;
+    fp_push((double)SMEM32(esp + 8)); /* fild */
+    esp = esp - 0xC;
+    ecx = edi;
+    edx = esp;
+    fp_top() = RECOMP_FP_PC(fp_top() * MEMF(0x251F64)); /* fmul dword ptr [0x251f64] */
+    fp_top() = RECOMP_FP_PC(fp_top() * MEMF(esp + 0x10)); /* fmul dword ptr [esp + 0x10] */
+    fp_push(MEMF(esi + 0x70)); /* fld float */
+    fp_top() = RECOMP_FP_PC(fp_top() - MEMF(esi + 0x68)); /* fsub dword ptr [esi + 0x68] */
+    fp_top() = RECOMP_FP_PC(fp_top() + fp_st1()); /* fadd st(1) */
+    MEMF(esi + 0x70) = (float)fp_top(); fp_pop(); /* fstp */
+    eax = MEM32(ecx);
+    MEM32(edx) = eax;
+    eax = MEM32(ecx + 4);
+    fp_pop(); /* fstp st(0) */
+    ecx = MEM32(ecx + 8);
+    MEM32(edx + 4) = eax;
+    MEM32(edx + 8) = ecx;
+    edx = MEM32(0x2F6880);
+    PUSH32(esp, edx);
+    PUSH32(esp, 0x00019E32u); RECOMP_ABI_CALL(0x000DB250u, lfn(0x000DB250u)); /* call 0x000DB250 */
+
+    MEMF(esi + 0x74) = (float)fp_top(); fp_pop(); /* fstp */
+    eax = MEM32(0x2F6AE4);
+    PUSH32(esp, 0x40000000);
+    ecx = 0; /* xor self */
+    edx = edi;
+    PUSH32(esp, 0x00019E48u); RECOMP_ABI_CALL(0x000DBE80u, lfn(0x000DBE80u)); /* ClipToWorld__8GfsWorldFR7CVectorfP13LocationEntry */
+
+    eax = edi;
+    POP32(esp, edi);
+    esp = esp + 8;
+    esp += 4; { avpe_verify_exit(0x00019DA0); return; } /* ret */
+
+    #undef fp_push
+    #undef fp_pop
+    #undef fp_top
+    #undef fp_st
+    #undef fp_st1
+}
+#undef eax
+#undef ecx
+#undef edx
+#undef ebx
+#undef esi
+#undef edi
+#undef esp
+} // extern "C"
+
+/* AVPE-CLASSGEN BEGIN: class boilerplate (Create, IsDerivedFromClassId,
+ * GetParentClassId, SpecifyEditable: the editable-field table, the
+ * static initialisers that register the class and compute name CRCs) in
+ * the shapes every class compiles to; generated by
+ * tools/classgen.py from the machine code, verified like the rest. A
+ * function written by hand elsewhere in the file replaces its entry here.
+ * AVPE-CLASSGEN END */
+#include "avpe/classgen.h"
+extern "C" {
+using namespace avpe;
+
+/* 0x00019C00  GAIDefensePoint::Create (generated: tools/classgen.py) */
+void sub_00019C00(void)
+{
+    avpe_verify_enter(0x00019C00);
+    uint32_t r = classgen::Create(reg(ECX), reg(EDX), HGOBJECT{arg(0)}, arg(1), arg(2), 0x78, classgen::CallConstructor{0x00019C80, AVPE_REGS1(EAX)});
+    avpe_probe_note_va(0x00019C00, r);
+    ret(r, 12);
+    avpe_verify_exit(0x00019C00);
+}
+
+/* 0x00019C50  GAIDefensePoint::IsDerivedFromClassId (generated: tools/classgen.py) */
+void sub_00019C50(void)
+{
+    avpe_verify_enter(0x00019C50);
+    uint32_t id = arg(0);
+    g_eax = id;
+    ret_al(classgen::IsDerivedFromClassId(id, {0x00306CF4, 0x00306CB4, 0x00304F0C}, 0x00014250), 4);
+    avpe_verify_exit(0x00019C50);
+}
+
+/* 0x00019C80  (generated: tools/classgen.py, written out by tools/symgen.py from its machine code) */
+void sub_00019C80(void)
+{
+    avpe_verify_enter(0x00019C80);
+    uint32_t in_eax = reg(EAX);
+    double f19CAA = 0;
+    { GuestFrame pushed(4); gcall_at(0x00019C88, 0x000D7C60, 0, {}, regs().set(ESI, in_eax)); }
+    m32(in_eax) = 0x24FCC4;
+    if (!g_ClassTableBuild()) {
+        m32(in_eax + 0x2C) = m32(0x20706C);
+    }
+    m32(in_eax) = 0x24FE14;
+    if (!g_ClassTableBuild()) {
+        f19CAA = (double)mf(in_eax + 0x68);
+        if (f19CAA == (double)mf(0x251EF8)) {
+            m32(in_eax + 0x68) = 0x3F800000;
+        }
+    }
+    ret(in_eax, 0);
+    avpe_verify_exit(0x00019C80);
+}
+
+/* 0x00019CD0  GAIDefensePoint::SpecifyEditable (generated: tools/classgen.py) */
+static const classgen::Editable ed_00019CD0[] = {
+    {AVPE_STR(0x0024FFD4, "Range"), 4, 1, 0x68, AVPE_STR(0x0021637C, "float")},
+    {AVPE_STR(0x0024FF58, "DefendObject"), 4, 1, 0x64, AVPE_STR(0x00216384, "int")},
+};
+void sub_00019CD0(void)
+{
+    avpe_verify_enter(0x00019CD0);
+    uint32_t pp = arg(0);                     /* EditableInfo *& */
+    uint32_t n = gcall_at(0x00019CDE, 0x000D7CF0, 4, {pp});   /* SpecifyEditable__7GPosRotFRP12EditableInfo */
+    n += classgen::SpecifyEditable(pp, ed_00019CD0);
+    ret(n, 4);
+    avpe_verify_exit(0x00019CD0);
+}
+
+/* 0x0015D630  static initialiser: GAIDefensePoint class id = GObject::AddClassId("GAIDefensePoint", Create, 0x82008000, ...) */
+void sub_0015D630(void)
+{
+    avpe_verify_enter(0x0015D630);
+    m32(0x00306CF4) = gcall(GObject_AddClassId, 16, {AVPE_STR(0x002515F8, "GAIDefensePoint"), 0x00019C00, 0x82008000, 0x002886A4});
+    ret_void(0);
+    avpe_verify_exit(0x0015D630);
+}
+
+} // extern "C"
+/* AVPE-CLASSGEN TAIL */
