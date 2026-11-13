@@ -3,7 +3,7 @@
 Readable C++ source for **Aliens versus Predator: Extinction** (Zono, 2003, original Xbox,
 USA retail), reconstructed from the game's machine code.
 
-- **7,978 of the game's 8,002 functions** decompiled (99.6% of its code by size).
+- **All 7,994 of the game's functions** decompiled.
 - **Every decompiled function is verified**: it is checked against the original machine code
   (same return value, same stack, same memory writes) on calls the game itself makes, and the
   whole build is checked against an all-translated reference over recorded play sessions.
@@ -12,7 +12,7 @@ USA retail), reconstructed from the game's machine code.
   (93 files); the rest are named after their main class.
 
 This repository holds no game data. It is built by the
-[AVP-Extinction-PC](https://github.com/Adolini1715/AVP-Extinction-PC) port, which translates
+[AVP-Extinction-Port](https://github.com/Adolini1715/AVP-Extinction-Port) port, which translates
 the rest of the game from the player's own disc and compiles these functions as native code in
 place of their translated versions.
 
@@ -29,11 +29,12 @@ place of their translated versions.
 
 ## Status
 
-- The 24 game functions not yet decompiled are kept in their translated form.
-- `src/rt_crt.cpp` and `src/rt_xapi.cpp` replace 74 functions of the Xbox SDK libraries (file
+- 16 decompiled functions (pause handling, controller input, level loading, the movie thread)
+  are not used by the port: its PC layer serves those calls itself.
+- `src/rt_crt.cpp` and `src/rt_xapi.cpp` replace 76 functions of the Xbox SDK libraries (file
   and save-game calls, the C runtime's maths, `sprintf` and its formatting engine, the wrappers
-  around the memory allocator), verified the same way. Two more, the allocator's allocate and
-  free, are written and pass every replay check but are switched off (`pending_`) until every
+  around the memory allocator), verified the same way. Four more (the allocator's allocate and
+  free, and two for run-time type information) are written but switched off (`pending_`) until every
   one of their paths has been checked.
 - Still translated: Direct3D and DirectSound bookkeeping, the WMA decoder, the rest of the
   allocator, threads and start-up. That is the current work.
