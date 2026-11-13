@@ -443,19 +443,20 @@ extern "C" void avpe_soak_crash(const char *what)
     if (g.timeline) std::fflush(g.timeline);
 }
 /* Called first thing by main (main_windows.c / main_linux.c), before the log is opened.
- * Starts a session in sessions/<date_time> (relative to the install folder) unless AVPE_RECORD=0 or a
- * session folder was given. Returns the folder (also set as AVPE_SESSION) or nullptr. */
+ * Recording is opt-in: starts a session in sessions/<date_time> (relative to the install folder) only
+ * when AVPE_RECORD=1 (the launcher's box) or a session folder was given. Returns the folder (also set as
+ * AVPE_SESSION) or nullptr. */
 extern "C" const char *avpe_session_autostart(void)
 {
     static std::string dir;
-    const char *rec = std::getenv("AVPE_RECORD");
-    if (rec && !std::strcmp(rec, "0")) return nullptr;
     if (std::getenv("AVPE_SOAK") || std::getenv("AVPE_PLAYTEST")) return nullptr;     /* the unattended test harnesses */
     namespace fs = std::filesystem;
     std::error_code ec;
     if (const char *given = std::getenv("AVPE_SESSION")) {
         if (*given) { fs::create_directories(given, ec); dir = given; return dir.c_str(); }
     }
+    const char *rec = std::getenv("AVPE_RECORD");
+    if (!rec || std::strcmp(rec, "1")) return nullptr;                                  /* off unless turned on */
     /* a session that was killed (Task Manager, power loss) never got its scrub: do it now */
     for (auto &de : fs::directory_iterator("sessions", ec))
         if (de.is_directory(ec) && !fs::exists(de.path() / "privacy.txt", ec)) ScrubSession(de.path().string());
@@ -476,7 +477,8 @@ extern "C" const char *avpe_session_autostart(void)
 "game stutters badly or when you press F12 / Ctrl+F12.\n"
 "It does not record your name, your PC's name, your files, or anything outside this folder, and\n"
 "nothing is sent anywhere: you choose whether to send a session. Each session ends with a check\n"
-"(privacy.txt). To turn recording off put AVPE_RECORD=0 in avpe.ini.\n"
+"(privacy.txt). Recording is off unless you tick \"Help test: record my play sessions\" in the\n"
+"launcher (AVPE_RECORD=1 in avpe.ini); untick it to stop.\n"
 "\n"
 "In the game:  F12 = take a picture   Ctrl+F12 = mark a problem (logs the moment and takes a picture)\n"
 "To send a session: zip its folder (the \"Pack session\" shortcut does it) and send the zip.\n", f);

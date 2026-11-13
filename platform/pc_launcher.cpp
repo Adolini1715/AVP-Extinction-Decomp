@@ -208,7 +208,7 @@ struct State {
     Ini ini;
     std::vector<Row> rows;
     std::vector<std::string> resValues;   /* "" = the desktop's */
-    bool record = true, controls = false, gameOk = false;
+    bool record = false, controls = false, gameOk = false;
     int focus = -1;                      /* keyboard row; -1 = Play */
     int hover = -2;                      /* widget id under the mouse */
     std::string build;
@@ -259,7 +259,7 @@ void InitRows(State &st, int dw, int dh)
     st.rows.push_back(fps);
     std::string mv = ini.Get("AVPE_MOVIES", "1");
     st.rows.push_back(Row{"Movies", {"On", "Off"}, (mv == "0" || mv == "n" || mv == "N") ? 1 : 0});
-    st.record = ini.Get("AVPE_RECORD", "1") != "0";
+    st.record = ini.Get("AVPE_RECORD", "0") == "1";
 }
 
 void SaveRows(State &st)
