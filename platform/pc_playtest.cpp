@@ -385,8 +385,7 @@ void PlanTurn()
         }
         Push(Wait, 0, 0, 0, 15); Push(Check, 0, 0, 0, 0, "none");
     } else if (r < 87) {
-        if (Frand() < 0.5f) { Begin("pause and resume (Esc)"); Key(SDL_SCANCODE_ESCAPE); Push(Wait, 0, 0, 0, 90); Key(SDL_SCANCODE_ESCAPE); }
-        else { Begin("settings overlay (F10)"); Key(SDL_SCANCODE_F10); Push(Wait, 0, 0, 0, 60); Key(SDL_SCANCODE_F10); }
+        Begin("pause and resume (Esc)"); Key(SDL_SCANCODE_ESCAPE); Push(Wait, 0, 0, 0, 90); Key(SDL_SCANCODE_ESCAPE);
         Push(Wait, 0, 0, 0, 30); Push(Check, 0, 0, 0, 0, "none");
     } else if (r < 92 && !corpses.empty()) {
         const TelUnit &c = corpses[Rand() % corpses.size()];

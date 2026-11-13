@@ -1,4 +1,4 @@
-/* Rebindable keys (F10 > Controls).
+/* Rebindable keys (Options > Key Bindings).
  *
  * In a mission every key the game or the PC layer acts on is a DirectInput
  * code in s_keyCur (pc_input.cpp). Rebinding is a translation in front of
@@ -7,17 +7,18 @@
  * layer (stances, orders, groups) and the PC hotkeys all follow a rebound key
  * without knowing about it. A default key whose action moved elsewhere goes
  * dead in missions (unless another action took it). Menus, the briefing and
- * the F10 screen always use the keys as they are.
+ * the pause menu always use the keys as they are.
  *
  * Bindings are AVPE_KEY_<ACTION>=<key name> lines in avpe.ini (SDL's key
  * names: "J", "F6", "Keypad 4"), written as soon as a key is changed; only
  * keys that differ from the default are written. Shift, Ctrl, Alt, Esc and
- * F10 are fixed: the modifiers carry the mouse controls and Esc and F10 must
+ * are fixed: the modifiers carry the mouse controls and Esc must
  * always reach the menus. */
 #include "pc_platform.h"
 #include "pc_settings.h"
 
 #include <SDL.h>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -28,7 +29,7 @@ namespace pc {
 
 namespace {
 struct Action { const char *ini, *label; uint8_t def; };
-const Action kActions[] = {
+constexpr Action kActions[] = {
     {"SCROLL_UP", "Scroll up", 0x11},             {"SCROLL_LEFT", "Scroll left", 0x1E},
     {"SCROLL_DOWN", "Scroll down", 0x1F},         {"SCROLL_RIGHT", "Scroll right", 0x20},
     {"ABILITY", "Ability; Uplink, Shrine", 0x10}, {"ABILITY2", "Second ability", 0x12},
@@ -43,6 +44,13 @@ const Action kActions[] = {
     {"PICTURE", "Picture (Ctrl: mark)", 0x58},    {"PAUSE", "Pause (Start)", 0x19},
 };
 const int kN = (int)(sizeof kActions / sizeof kActions[0]);
+constexpr bool Same(const char *a, const char *b) { return *a == *b && (*a == 0 || Same(a + 1, b + 1)); }
+static_assert(Same(kActions[KA_SCROLL_UP].ini, "SCROLL_UP") && Same(kActions[KA_SCROLL_LEFT].ini, "SCROLL_LEFT") &&
+              Same(kActions[KA_SCROLL_DOWN].ini, "SCROLL_DOWN") && Same(kActions[KA_SCROLL_RIGHT].ini, "SCROLL_RIGHT") &&
+              Same(kActions[KA_ABILITY].ini, "ABILITY") && Same(kActions[KA_AGGRESSIVE].ini, "AGGRESSIVE") &&
+              Same(kActions[KA_DEFENSIVE].ini, "DEFENSIVE") && Same(kActions[KA_STAND].ini, "STAND") &&
+              Same(kActions[KA_NOATTACK].ini, "NOATTACK") && Same(kActions[KA_EVENT].ini, "EVENT") &&
+              Same(kActions[KA_BASE].ini, "BASE") && Same(kActions[KA_CAMERA].ini, "CAMERA"), "KeyAct follows the table");
 uint8_t s_bind[kN];
 uint8_t s_map[256];                 /* physical -> logical in missions; 0 = dead */
 bool s_loaded;
@@ -50,7 +58,7 @@ bool s_loaded;
 bool Fixed(int dik)
 {
     return dik == 0x2A || dik == 0x36 || dik == 0x1D || dik == 0x9D || dik == 0x38 || dik == 0xB8 ||
-           dik == 0x01 || dik == 0x44 || dik == 0xDB || dik == 0xDC;   /* Shift Ctrl Alt Esc F10 Windows */
+           dik == 0x01 || dik == 0xDB || dik == 0xDC;   /* Shift Ctrl Alt Esc Windows */
 }
 
 void Rebuild()
@@ -82,6 +90,53 @@ void Load()
 int KeyActionCount() { if (!s_loaded) Load(); return kN; }
 const char *KeyActionLabel(int a) { return a >= 0 && a < kN ? kActions[a].label : ""; }
 int KeyActionKey(int a) { if (!s_loaded) Load(); return a >= 0 && a < kN ? s_bind[a] : 0; }
+uint32_t KeyBindingsStamp()
+{
+    if (!s_loaded) Load();
+    uint32_t h = 2166136261u;
+    for (int a = 0; a < kN; a++) h = (h ^ s_bind[a]) * 16777619u;
+    return h;
+}
+bool KeyScrollDefault()
+{
+    if (!s_loaded) Load();
+    for (int a = KA_SCROLL_UP; a <= KA_SCROLL_RIGHT; a++)
+        if (s_bind[a] != kActions[a].def) return false;
+    return true;
+}
+
+/* a key's name for a sentence ("Num 4" for the pad's 4, "Enter" for Return) */
+const char *KeyCapName(int dik)
+{
+    static char buf[32];
+    std::string n = DikName(dik);
+    if (n.rfind("Keypad ", 0) == 0) n = "Num " + n.substr(7);
+    if (n == "Return") n = "Enter";
+    snprintf(buf, sizeof buf, "%s", n.c_str());
+    return buf;
+}
+
+/* three characters at most, for the face of a key cap */
+const char *KeyCapShort(int dik)
+{
+    static char buf[8];
+    const std::string n = KeyCapName(dik);
+    std::string s;
+    if (n == "Space") s = "SPC";
+    else if (n == "Enter") s = "ENT";
+    else if (n == "Backspace") s = "BKS";
+    else if (n == "Up") s = "^";
+    else if (n == "Down") s = "v";
+    else if (n == "Left") s = "<";
+    else if (n == "Right") s = ">";
+    else if (n.rfind("Num ", 0) == 0) s = "N" + n.substr(4);
+    else s = n;
+    if (s.size() > 3) s.resize(3);
+    for (char &c : s) c = (char)toupper((unsigned char)c);
+    snprintf(buf, sizeof buf, "%s", s.c_str());
+    return buf;
+}
+
 bool KeyActionIsDefault(int a) { return KeyActionKey(a) == (a >= 0 && a < kN ? kActions[a].def : 0); }
 
 /* the other action on the same key, or -1 */
@@ -110,7 +165,7 @@ bool KeyActionSet(int a, int dik)
  * that action's old key instead, so no two actions share one */
 static const char *const kShort[] = {
     "Scroll Up", "Scroll Left", "Scroll Down", "Scroll Right", "Ability", "Ability 2", "Aggressive", "Defensive",
-    "Stand Ground", "No Attack", "Patrol", "Follow", "Gather", "Last Event", "Base", "Camera",
+    "Stand Ground", "No Attack", "Patrol", "Follow", "Gather", "Go To Event", "Go To Base", "Camera",
     "Group 1", "Group 2", "Group 3", "Group 4", "Quicksave", "Quickload", "Picture", "Pause",
 };
 static_assert(sizeof kShort / sizeof kShort[0] == sizeof kActions / sizeof kActions[0], "a short label per action");

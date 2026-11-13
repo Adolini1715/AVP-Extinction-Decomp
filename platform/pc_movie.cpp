@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <deque>
 #include <cstdio>
 #include <cstdlib>
@@ -81,10 +82,34 @@ struct Movie {
     std::atomic<bool> stop{false};
     std::atomic<int64_t> startUs{0};    /* steady clock at Play, 0 before (the XDK's own start stamp, +0xB0) */
     std::string name;
+    uint64_t ticket = 0;                /* creation order: movies play one at a time, in this order */
+    bool played = false;                /* Play ran (its turn was taken and given back there) */
 };
 constexpr uint32_t kHandle = 0x7E000000u;
 Movie *s_movies[4];
 std::mutex s_tableLock;
+
+/* One movie at a time, in the order the game made the decoders. The front end starts the
+ * EA, Fox and Zono logos on three threads at once (0x120DE0 each makes its decoder and
+ * calls Play straight away); the Xbox's XMV player shows one movie at a time, so each Play
+ * waits for the ones made before it. Without this, on a fast PC they played together: the
+ * next logo over the Fox logo, pictures from all three in turn. A decoder closed or
+ * terminated before its turn gives the turn up. */
+std::mutex s_turnLock;
+std::condition_variable s_turnCv;
+uint64_t s_nextTicket = 1, s_nowServing = 1;
+std::vector<uint64_t> s_given;      /* tickets that finished or gave up out of order */
+void TurnDone(uint64_t t)
+{
+    std::lock_guard<std::mutex> g(s_turnLock);
+    s_given.push_back(t);
+    for (bool moved = true; moved;) {
+        moved = false;
+        for (size_t i = 0; i < s_given.size(); i++)
+            if (s_given[i] == s_nowServing) { s_given.erase(s_given.begin() + i); s_nowServing++; moved = true; break; }
+    }
+    s_turnCv.notify_all();
+}
 
 Movie *Get(uint32_t h)
 {
@@ -115,13 +140,20 @@ AVCodecContext *OpenCodec(AVFormatContext *fmt, int idx)
     return ctx;
 }
 
-/* the newest frame for the renderer */
+/* Decoded pictures for the renderer, in order. The renderer runs on the game's thread,
+ * which only shows pictures while it sleeps (SleepEx below) and between its own frames;
+ * keeping only the newest picture made every one published during a game frame vanish
+ * (a quarter of the pictures on a Windows PC: the movie skipped). A short queue keeps
+ * them all; only pictures more than kMaxQueue behind are dropped, to stay in sync. */
+struct Pic { std::vector<uint8_t> rgba; int w, h; };
+constexpr size_t kMaxQueue = 6;                      /* 0.2 s at 30 pictures a second */
 std::mutex s_frameLock;
-std::vector<uint8_t> s_frame;      /* RGBA, top row first */
-int s_frameW, s_frameH;
+std::deque<Pic> s_queue;
+std::vector<std::vector<uint8_t>> s_spare;           /* recycled buffers */
 uint32_t s_frameSerial;
 std::atomic<bool> s_active{false};
 std::atomic<uint32_t> s_taken;     /* pictures the renderer picked up (the log's smoothness figure) */
+std::atomic<uint32_t> s_behind;    /* pictures dropped because the renderer fell behind */
 
 void Publish(const AVFrame *f, Movie *m)
 {
@@ -129,14 +161,26 @@ void Publish(const AVFrame *f, Movie *m)
     m->sws = sws_getCachedContext(m->sws, w, h, (AVPixelFormat)f->format, w, h, AV_PIX_FMT_RGBA,
                                   SWS_BILINEAR, nullptr, nullptr, nullptr);
     if (!m->sws) return;
-    std::lock_guard<std::mutex> g(s_frameLock);
-    s_frame.resize((size_t)w * h * 4);
-    uint8_t *dst[4] = {s_frame.data(), nullptr, nullptr, nullptr};
+    std::vector<uint8_t> buf;
+    {
+        std::lock_guard<std::mutex> g(s_frameLock);
+        if (!s_spare.empty()) { buf.swap(s_spare.back()); s_spare.pop_back(); }
+    }
+    buf.resize((size_t)w * h * 4);
+    uint8_t *dst[4] = {buf.data(), nullptr, nullptr, nullptr};
     int stride[4] = {w * 4, 0, 0, 0};
     sws_scale(m->sws, f->data, f->linesize, 0, h, dst, stride);
-    s_frameW = w;
-    s_frameH = h;
+    std::lock_guard<std::mutex> g(s_frameLock);
+    while (s_queue.size() >= kMaxQueue) { s_spare.push_back(std::move(s_queue.front().rgba)); s_queue.pop_front(); s_behind++; }
+    s_queue.push_back(Pic{std::move(buf), w, h});
     s_frameSerial++;
+}
+
+void ClearQueue()
+{
+    std::lock_guard<std::mutex> g(s_frameLock);
+    for (auto &p : s_queue) s_spare.push_back(std::move(p.rgba));
+    s_queue.clear();
 }
 
 double Seconds(int64_t pts, const AVStream *st) { return pts == AV_NOPTS_VALUE ? 0.0 : pts * av_q2d(st->time_base); }
@@ -154,13 +198,16 @@ void Play(Movie *m)
     timeBeginPeriod(1);                                   /* 1 ms sleeps (the default tick is 15.6 ms: pictures land late) */
 #endif
     const auto t0 = clock::now();
-    m->startUs = std::chrono::duration_cast<std::chrono::microseconds>(t0.time_since_epoch()).count();
+    if (!m->startUs)                                      /* (set when Play was called: the wait for its turn counts) */
+        m->startUs = std::chrono::duration_cast<std::chrono::microseconds>(t0.time_since_epoch()).count();
     auto now = [&] { return std::chrono::duration<double>(clock::now() - t0).count(); };
     AVPacket *pkt = av_packet_alloc();
     AVFrame *fr = av_frame_alloc();
     std::deque<std::pair<double, AVFrame *>> pics;       /* decoded, waiting for their time */
+    ClearQueue();
     s_active = true;
     s_taken = 0;
+    s_behind = 0;
     const uint32_t presents0 = PresentCount();
     uint32_t shown = 0, dropped = 0;
     bool eof = false;
@@ -211,13 +258,14 @@ void Play(Movie *m)
     }
     MovieAudioStop();
     s_active = false;
+    ClearQueue();
     av_frame_free(&fr);
     av_packet_free(&pkt);
 #ifdef _WIN32
     timeEndPeriod(1);
 #endif
-    fprintf(stderr, "[MOVIE] %s %s at %.1f s: %u pictures shown, %u late (dropped), %u on screen, %u game frames\n", m->name.c_str(),
-            m->stop ? "skipped" : "ended", now(), shown, dropped, s_taken.load(), PresentCount() - presents0);
+    fprintf(stderr, "[MOVIE] %s %s at %.1f s: %u pictures shown, %u late (dropped), %u on screen, %u dropped behind the screen, %u game frames\n",
+            m->name.c_str(), m->stop ? "skipped" : "ended", now(), shown, dropped, s_taken.load(), s_behind.load(), PresentCount() - presents0);
 }
 
 std::string HostPath(uint32_t guestName)
@@ -242,20 +290,44 @@ inline void Return(uint32_t eax, int pops) { g_eax = eax; g_esp += 4 + pops; }
 } // namespace
 
 bool MovieActive() { return s_active; }
+
+/* A key, click or pad button during a movie (pc_input.cpp): the movie playing ends, as the
+ * game's own TerminatePlayback ends it; the next one in line takes its turn. */
+void MovieSkip()
+{
+    std::lock_guard<std::mutex> t(s_tableLock);
+    for (Movie *m : s_movies)
+        if (m && m->played && !m->stop) {
+            m->stop = true;
+            fprintf(stderr, "[MOVIE] %s skipped by the player\n", m->name.c_str());
+        }
+    std::lock_guard<std::mutex> g(s_turnLock);
+    s_turnCv.notify_all();
+}
 bool MoviePresentHere();                                   /* pc_render.cpp */
 void MoviePresent();
 
-/* The newest frame if it changed since `serial` (pc_render, game thread). */
+/* The next picture in order, if there is one (pc_render, game thread). */
 bool MovieFrame(std::vector<uint8_t> &rgba, int &w, int &h, uint32_t &serial)
 {
     std::lock_guard<std::mutex> g(s_frameLock);
-    if (!s_frameSerial || s_frameSerial == serial) return false;
-    rgba = s_frame;
-    w = s_frameW;
-    h = s_frameH;
-    serial = s_frameSerial;
+    if (s_queue.empty()) return false;
+    Pic &p = s_queue.front();
+    if (!rgba.empty()) s_spare.push_back(std::move(rgba));
+    rgba = std::move(p.rgba);
+    w = p.w;
+    h = p.h;
+    s_queue.pop_front();
+    serial++;
     s_taken++;
     return true;
+}
+
+/* a picture waits to be shown */
+bool MovieFramePending()
+{
+    std::lock_guard<std::mutex> g(s_frameLock);
+    return !s_queue.empty();
 }
 
 } // namespace pc
@@ -306,6 +378,10 @@ void sub_001D5A2D(void)
             if (!s_movies[i]) { s_movies[i] = m; slot = i; }
     }
     if (slot < 0) { Close(m); Return(0x80004005u, 12); return; }
+    {
+        std::lock_guard<std::mutex> g(s_turnLock);
+        m->ticket = s_nextTicket++;
+    }
     if (out) m32(out) = kHandle | (uint32_t)slot;
     fprintf(stderr, "[MOVIE] %s: %dx%d\n", m->name.c_str(), m->vdec->width, m->vdec->height);
     Return(0, 12);
@@ -323,7 +399,22 @@ void sub_001D60C2(void)
 void sub_001D62C7(void)
 {
     if (!MoviesOn()) { sub_001D62C7_gen(); return; }
-    if (Movie *m = Get(Arg(0))) Play(m);
+    if (Movie *m = Get(Arg(0))) {
+        /* The game's stall check (GVideoPlayer::Process, 0x121190) ends a movie whose clock
+         * (0x1D6B04) is 5 s behind the game's clock, which starts with the player. A movie
+         * waiting for its turn must count that wait, or it is cut off the moment it starts
+         * and the game shows its disc error. */
+        m->startUs = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count();
+        {
+            std::unique_lock<std::mutex> g(s_turnLock);
+            s_turnCv.wait(g, [&] { return s_nowServing == m->ticket || m->stop; });
+        }
+        m->played = true;
+        if (!m->stop) Play(m);
+        else fprintf(stderr, "[MOVIE] %s skipped before its turn\n", m->name.c_str());
+        TurnDone(m->ticket);
+    }
     Return(0, 12);
 }
 
@@ -337,6 +428,7 @@ void sub_001D5F71(void)
             std::lock_guard<std::mutex> g(s_tableLock);
             s_movies[h & 0xFF] = nullptr;
         }
+        if (!m->played) TurnDone(m->ticket);            /* closed without playing: its turn passes */
         Close(m);
     }
     Return(0, 4);
@@ -346,7 +438,11 @@ void sub_001D5F71(void)
 void sub_001D647C(void)
 {
     if (!MoviesOn()) { sub_001D647C_gen(); return; }
-    if (Movie *m = Get(Arg(0))) m->stop = true;
+    if (Movie *m = Get(Arg(0))) {
+        m->stop = true;
+        std::lock_guard<std::mutex> g(s_turnLock);
+        s_turnCv.notify_all();                            /* (a movie still waiting for its turn gives it up) */
+    }
     Return(0, 4);
 }
 
@@ -376,7 +472,7 @@ void sub_00142FFF(void)
     const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms == 0xFFFFFFFFu ? 0 : ms);
     do {
         MoviePresent();
-        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
     } while (MovieActive() && std::chrono::steady_clock::now() < until);
     while (std::chrono::steady_clock::now() < until)
         std::this_thread::sleep_for(std::chrono::milliseconds(1));

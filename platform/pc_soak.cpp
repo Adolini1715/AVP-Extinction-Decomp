@@ -536,6 +536,8 @@ extern "C" void avpe_soak_gpu(const char *name)
     for (char &c : g.gpu) if (c == '"' || c == ',') c = ' ';
 }
 
+namespace pc { bool MovieActive(); }      /* pc_movie.cpp */
+
 /* Once per presented frame (D3DDevice_Swap). */
 extern "C" void avpe_soak_frame(void)
 {
@@ -543,6 +545,10 @@ extern "C" void avpe_soak_frame(void)
     if (!g.on || g.done) return;
     auto now = clk::now();
     g.lastNs.store(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count());
+    if (pc::Enabled() && pc::MovieActive()) {   /* a movie plays: the game's thread sleeps by design, its frames are not stutters */
+        g.last = now;
+        return;
+    }
     float dt = (float)(Since(g.last, now) * 1000.0);
     g.last = now;
     if (g.session) {

@@ -100551,6 +100551,11 @@
    "check": "natural call #3",
    "original_instructions": "2695",
    "date": "2026-10-25"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "2526",
+   "date": "2026-11-11"
   }
  ],
  "0x000604B0": [
@@ -100579,6 +100584,11 @@
    "check": "natural call #3",
    "original_instructions": "4392",
    "date": "2026-10-25"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "4392",
+   "date": "2026-11-11"
   }
  ],
  "0x001252F0": [
@@ -100586,6 +100596,11 @@
    "check": "natural call #3",
    "original_instructions": "3325",
    "date": "2026-10-25"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "2708",
+   "date": "2026-11-11"
   }
  ],
  "0x000F59E0": [
@@ -101007,6 +101022,11 @@
    "check": "natural call #3",
    "original_instructions": "730632",
    "date": "2026-10-25"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "20327",
+   "date": "2026-11-11"
   }
  ],
  "0x000E2240": [
@@ -105093,6 +105113,26 @@
    "check": "rtfuzz FloatToInt64 500 cases + 16 replay gates (no oracle probe: the original returns through x87 state)",
    "original_instructions": "n/a",
    "date": "2026-10-28"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "20",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #50",
+   "original_instructions": "20",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #500",
+   "original_instructions": "19",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #5000",
+   "original_instructions": "19",
+   "date": "2026-11-10"
   }
  ],
  "0x001477A0": [
@@ -106404,6 +106444,26 @@
    "check": "probe st0=7FF8000000000000 at frame 4000",
    "original_instructions": "32",
    "date": "2026-11-02"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "51",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #50",
+   "original_instructions": "51",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #500",
+   "original_instructions": "51",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #5000",
+   "original_instructions": "51",
+   "date": "2026-11-10"
   }
  ],
  "0x00151EDC": [
@@ -106471,6 +106531,16 @@
    "check": "probe st0=7FF8000000000000 at frame 4000",
    "original_instructions": "32",
    "date": "2026-11-02"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "51",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #50",
+   "original_instructions": "51",
+   "date": "2026-11-10"
   }
  ],
  "0x0007C890": [
@@ -106947,6 +107017,36 @@
    "check": "natural call #400",
    "original_instructions": "515",
    "date": "2026-11-04"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "37",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #10",
+   "original_instructions": "37",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #200",
+   "original_instructions": "266",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #1000",
+   "original_instructions": "198",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+1000:@S+1104 poke=@S+1100:@S+1200 poke=@S+1200:0 poke=@S+1204:0 poke=@S+1208:0 poke=@S+120C:@S+1300 poke=@S+1210:@S+1340 poke=@S+1340:0 poke=@S+1344:1 poke=@S+1348:1 poke=@S+134C:@S+1380 poke=@S+1380:@S+13C0 poke=@S+13C0:@S+1300 poke=@S+13C4:0 poke=@S+13C8:0 poke=@S+13CC:FFFFFFFF poke=@S+13D0:0 poke=@S+13D4:0 poke=@S+1300:0 poke=@S+1304:0 poke=@S+1308:56413F2E poke=@S+130C:404058 arg=@S+1000 arg=0 arg=@S+1300 arg=@S+1300 arg=0 at frame 1150",
+   "original_instructions": "137",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+2000:@S+2104 poke=@S+2100:@S+2200 poke=@S+2200:0 poke=@S+2204:0 poke=@S+2208:0 poke=@S+220C:@S+2300 poke=@S+2210:@S+2340 poke=@S+2340:0 poke=@S+2344:3 poke=@S+2348:1 poke=@S+234C:@S+2380 poke=@S+2380:@S+23C0 poke=@S+23C0:@S+2300 poke=@S+23C4:0 poke=@S+23C8:0 poke=@S+23CC:FFFFFFFF poke=@S+23D0:0 poke=@S+23D4:0 poke=@S+2300:0 poke=@S+2304:0 poke=@S+2308:56413F2E poke=@S+230C:404058 arg=@S+2000 arg=0 arg=@S+2300 arg=@S+2300 arg=0 at frame 1150",
+   "original_instructions": "141",
+   "date": "2026-11-10"
   }
  ],
  "0x001475B7": [
@@ -106954,6 +107054,2847 @@
    "check": "natural call #3",
    "original_instructions": "30",
    "date": "2026-11-04"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "30",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #7",
+   "original_instructions": "30",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe  at frame 1150",
+   "original_instructions": "29",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:1 at frame 1150",
+   "original_instructions": "29",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:2 at frame 1150",
+   "original_instructions": "25",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=760028:700000 at frame 1150",
+   "original_instructions": "29",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x001419A4": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "11",
+   "date": "2026-11-06"
+  }
+ ],
+ "0x001419D2": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "19",
+   "date": "2026-11-06"
+  }
+ ],
+ "0x00143071": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "41",
+   "date": "2026-11-06"
+  },
+  {
+   "check": "natural call #20",
+   "original_instructions": "41",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x001432B8": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "51",
+   "date": "2026-11-06"
+  },
+  {
+   "check": "natural call #10",
+   "original_instructions": "51",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x00142CF2": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "10",
+   "date": "2026-11-06"
+  },
+  {
+   "check": "natural call #20",
+   "original_instructions": "10",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x0014197C": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "10",
+   "date": "2026-11-06"
+  }
+ ],
+ "0x0014315E": [
+  {
+   "check": "natural call #3",
+   "original_instructions": "41",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "41",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "41",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #5",
+   "original_instructions": "41",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014351A": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "117",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #3",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #4",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #5",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #6",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #7",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #8",
+   "original_instructions": "117",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+0 arg=C0000000 arg=0 arg=0 arg=2 arg=80 arg=0 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+0 arg=C0000000 arg=0 arg=0 arg=4 arg=80 arg=0 at frame 1150",
+   "original_instructions": "112",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+0 arg=C0000000 arg=0 arg=0 arg=1 arg=80 arg=0 at frame 1150",
+   "original_instructions": "122",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+0 arg=80000000 arg=0 arg=0 arg=5 arg=80 arg=0 at frame 1150",
+   "original_instructions": "49",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+0 arg=C0000000 arg=0 arg=0 arg=5 arg=E8000080 arg=0 at frame 1150",
+   "original_instructions": "112",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+0 arg=C0000000 arg=0 arg=0 arg=0 arg=80 arg=0 at frame 1150",
+   "original_instructions": "46",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+10 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+20 arg=80000000 arg=1 arg=0 arg=3 arg=46000080 arg=0 at frame 1150",
+   "original_instructions": "117",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:706D742E poke=@S+8:0 poke=@S+10:005C3A54 poke=@S+20:705C3A54 poke=@S+24:0 arg=@S+0 arg=C0000000 arg=0 arg=0 arg=4 arg=50000080 arg=0 at frame 1150",
+   "original_instructions": "112",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=1:C00000BA ret=2:5 poke=@S+0:005C3A54 arg=@S+0 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "108",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:C00000BA ret=1:3 poke=@S+0:005C3A54 arg=@S+0 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "132",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+0 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+280:51 arg=@S+0 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+280:51 arg=@S+40 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+280:51 arg=@S+80 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+280:51 arg=@S+C0 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+100:705C3A55 poke=@S+104:356D arg=@S+100 arg=80000000 arg=1 arg=0 arg=3 arg=80 arg=0 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #20",
+   "original_instructions": "108",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x0014DA23": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "2241",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014DD81": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "152",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:555C3A45 poke=@S+4:41544144 poke=@S+8:3536355C poke=@S+C:32303035 poke=@S+10:6D705C32 poke=@S+14:31 poke=@S+40:555C3A45 poke=@S+44:41544144 poke=@S+48:3536355C poke=@S+4C:32303035 poke=@S+50:6D705C32 poke=@S+54:32 poke=@S+80:555C3A45 poke=@S+84:41544144 poke=@S+88:3536355C poke=@S+8C:32303035 poke=@S+90:6D705C32 poke=@S+94:33 poke=@S+C0:555C3A45 poke=@S+C4:41544144 poke=@S+C8:3536355C poke=@S+CC:32303035 poke=@S+D0:6D705C32 poke=@S+D4:34 poke=@S+100:555C3A45 poke=@S+104:41544144 poke=@S+108:3536355C poke=@S+10C:32303035 poke=@S+110:6D705C32 poke=@S+114:58 poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+0 arg=@S+200 at frame 1150",
+   "original_instructions": "151",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:555C3A45 poke=@S+4:41544144 poke=@S+8:3536355C poke=@S+C:32303035 poke=@S+10:6D705C32 poke=@S+14:31 poke=@S+40:555C3A45 poke=@S+44:41544144 poke=@S+48:3536355C poke=@S+4C:32303035 poke=@S+50:6D705C32 poke=@S+54:32 poke=@S+80:555C3A45 poke=@S+84:41544144 poke=@S+88:3536355C poke=@S+8C:32303035 poke=@S+90:6D705C32 poke=@S+94:33 poke=@S+C0:555C3A45 poke=@S+C4:41544144 poke=@S+C8:3536355C poke=@S+CC:32303035 poke=@S+D0:6D705C32 poke=@S+D4:34 poke=@S+100:555C3A45 poke=@S+104:41544144 poke=@S+108:3536355C poke=@S+10C:32303035 poke=@S+110:6D705C32 poke=@S+114:58 poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+40 arg=@S+200 at frame 1150",
+   "original_instructions": "151",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:555C3A45 poke=@S+4:41544144 poke=@S+8:3536355C poke=@S+C:32303035 poke=@S+10:6D705C32 poke=@S+14:31 poke=@S+40:555C3A45 poke=@S+44:41544144 poke=@S+48:3536355C poke=@S+4C:32303035 poke=@S+50:6D705C32 poke=@S+54:32 poke=@S+80:555C3A45 poke=@S+84:41544144 poke=@S+88:3536355C poke=@S+8C:32303035 poke=@S+90:6D705C32 poke=@S+94:33 poke=@S+C0:555C3A45 poke=@S+C4:41544144 poke=@S+C8:3536355C poke=@S+CC:32303035 poke=@S+D0:6D705C32 poke=@S+D4:34 poke=@S+100:555C3A45 poke=@S+104:41544144 poke=@S+108:3536355C poke=@S+10C:32303035 poke=@S+110:6D705C32 poke=@S+114:58 poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+80 arg=@S+200 at frame 1150",
+   "original_instructions": "151",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:555C3A45 poke=@S+4:41544144 poke=@S+8:3536355C poke=@S+C:32303035 poke=@S+10:6D705C32 poke=@S+14:31 poke=@S+40:555C3A45 poke=@S+44:41544144 poke=@S+48:3536355C poke=@S+4C:32303035 poke=@S+50:6D705C32 poke=@S+54:32 poke=@S+80:555C3A45 poke=@S+84:41544144 poke=@S+88:3536355C poke=@S+8C:32303035 poke=@S+90:6D705C32 poke=@S+94:33 poke=@S+C0:555C3A45 poke=@S+C4:41544144 poke=@S+C8:3536355C poke=@S+CC:32303035 poke=@S+D0:6D705C32 poke=@S+D4:34 poke=@S+100:555C3A45 poke=@S+104:41544144 poke=@S+108:3536355C poke=@S+10C:32303035 poke=@S+110:6D705C32 poke=@S+114:58 poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+C0 arg=@S+200 at frame 1150",
+   "original_instructions": "151",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:555C3A45 poke=@S+4:41544144 poke=@S+8:3536355C poke=@S+C:32303035 poke=@S+10:6D705C32 poke=@S+14:31 poke=@S+40:555C3A45 poke=@S+44:41544144 poke=@S+48:3536355C poke=@S+4C:32303035 poke=@S+50:6D705C32 poke=@S+54:32 poke=@S+80:555C3A45 poke=@S+84:41544144 poke=@S+88:3536355C poke=@S+8C:32303035 poke=@S+90:6D705C32 poke=@S+94:33 poke=@S+C0:555C3A45 poke=@S+C4:41544144 poke=@S+C8:3536355C poke=@S+CC:32303035 poke=@S+D0:6D705C32 poke=@S+D4:34 poke=@S+100:555C3A45 poke=@S+104:41544144 poke=@S+108:3536355C poke=@S+10C:32303035 poke=@S+110:6D705C32 poke=@S+114:58 poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "151",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+0 arg=@S+200 at frame 1150",
+   "original_instructions": "785",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+40 arg=@S+200 at frame 1150",
+   "original_instructions": "9188",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+80 arg=@S+200 at frame 1150",
+   "original_instructions": "6480",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+C0 arg=@S+200 at frame 1150",
+   "original_instructions": "700",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "274",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E60B": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "37",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:64 poke=@S+10:705C3A54 poke=@S+14:78 arg=@S+0 arg=0 at frame 1150",
+   "original_instructions": "36",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:C0000035 ret=1:B7 poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+100:705C3A55 poke=@S+104:356D arg=@S+0 arg=0 at frame 1150",
+   "original_instructions": "51",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014DAB5": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "71",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=48000005 arg=1 at frame 1150",
+   "original_instructions": "119",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=48000099 arg=FEFF0000 at frame 1150",
+   "original_instructions": "157",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=48000099 arg=10000 at frame 1150",
+   "original_instructions": "157",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014DAFD": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "635",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=48000005 arg=2063A4 arg=@S+300 arg=80 at frame 1150",
+   "original_instructions": "506",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=48000006 arg=2063A4 arg=@S+300 arg=80 at frame 1150",
+   "original_instructions": "8928",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=48000007 arg=2063A4 arg=@S+300 arg=80 at frame 1150",
+   "original_instructions": "6220",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+280:51 arg=48000008 arg=@S+280 arg=@S+300 arg=80 at frame 1150",
+   "original_instructions": "2637",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 arg=48000009 arg=2063A4 arg=@S+300 arg=2 at frame 1150",
+   "original_instructions": "544",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+100:705C3A55 poke=@S+104:356D arg=48000005 arg=2063A4 arg=@S+300 arg=80 at frame 1150",
+   "original_instructions": "463",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014DA0F": [
+  {
+   "check": "probe arg=3 at frame 1150",
+   "original_instructions": "6",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=A at frame 1150",
+   "original_instructions": "5",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014DE01": [
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:64 poke=@S+10:705C3A54 poke=@S+14:78 arg=@S+0 at frame 1150",
+   "original_instructions": "133",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:64 poke=@S+10:705C3A54 poke=@S+14:78 arg=@S+10 at frame 1150",
+   "original_instructions": "133",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:48000123 ret=1:0 ret=2:1 poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+100:705C3A55 poke=@S+104:356D arg=@S+0 at frame 1150",
+   "original_instructions": "52",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E677": [
+  {
+   "check": "probe poke=@S+0:705C3A54 poke=@S+4:64 poke=@S+10:705C3A54 poke=@S+14:78 arg=@S+0 at frame 1150",
+   "original_instructions": "48",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:C0000034 ret=1:2 poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+100:705C3A55 poke=@S+104:356D arg=@S+0 at frame 1150",
+   "original_instructions": "49",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 ret=1:C0000022 ret=2:5 poke=@S+0:705C3A55 poke=@S+4:316D poke=@S+40:705C3A55 poke=@S+44:326D poke=@S+80:705C3A55 poke=@S+84:336D poke=@S+C0:705C3A55 poke=@S+C4:346D poke=@S+100:705C3A55 poke=@S+104:586D poke=@S+200:620061 poke=@S+204:63 poke=@S+208:0 poke=@S+100:705C3A55 poke=@S+104:356D arg=@S+0 at frame 1150",
+   "original_instructions": "66",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014DE5D": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "5111",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+0 arg=@S+40 arg=4 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "3136",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+0 arg=@S+40 arg=1 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "3136",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+0 arg=@S+40 arg=3 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "1965",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+0 arg=@S+60 arg=3 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "1159",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+0 arg=@S+80 arg=4 arg=1 arg=@S+200 arg=4 at frame 1150",
+   "original_instructions": "3796",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+0 arg=@S+A0 arg=4 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "3136",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+20 arg=@S+40 arg=4 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "1002",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:5C3A51 poke=@S+40:620061 poke=@S+44:63 poke=@S+60:620061 poke=@S+64:64 poke=@S+80:790078 poke=@S+84:7A poke=@S+A0:620061 poke=@S+A4:65 arg=@S+0 arg=@S+40 arg=4 arg=0 arg=0 arg=0 at frame 1150",
+   "original_instructions": "2892",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 ret=1:C0000022 ret=2:5 poke=@S+0:5C3A55 poke=@S+40:310071 poke=@S+44:0 poke=@S+60:320071 poke=@S+64:0 arg=@S+0 arg=@S+40 arg=4 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "980",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 ret=1:70 poke=@S+0:5C3A55 poke=@S+40:310071 poke=@S+44:0 poke=@S+60:320071 poke=@S+64:0 arg=@S+0 arg=@S+60 arg=4 arg=0 arg=@S+200 arg=104 at frame 1150",
+   "original_instructions": "2690",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E190": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "1953",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:715C3A55 poke=@S+4:5C65 poke=@S+20:2A5C3A55 poke=@S+24:0 poke=@S+40:5C3A55 arg=@S+0 arg=@S+600 at frame 1150",
+   "original_instructions": "321",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+0:715C3A55 poke=@S+4:5C65 poke=@S+20:2A5C3A55 poke=@S+24:0 poke=@S+40:5C3A55 arg=@S+40 arg=@S+600 at frame 1150",
+   "original_instructions": "1700",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E29A": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "60",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:715C3A55 poke=@S+4:5C65 poke=@S+20:2A5C3A55 poke=@S+24:0 poke=@S+40:5C3A55 poke=@S+400:53425645 poke=@S+404:48000005 poke=@S+408:3 poke=@S+40C:5C3A55 arg=@S+400 arg=@S+600 at frame 1150",
+   "original_instructions": "1657",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:715C3A55 poke=@S+4:5C65 poke=@S+20:2A5C3A55 poke=@S+24:0 poke=@S+40:5C3A55  arg=@S+400 arg=@S+600 at frame 1150",
+   "original_instructions": "1557",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E2E1": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "231",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 poke=@S+800:4E49434B poke=@S+804:0 poke=@S+820:12345678 poke=@S+824:0 poke=@S+840:BE4BEA00 poke=@S+844:0 poke=@S+848:0 poke=@S+84C:48000077 poke=@S+850:0 poke=@S+860:434F4E54 poke=@S+864:48000078 poke=@S+868:0 arg=@S+800 at frame 1150",
+   "original_instructions": "17",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 poke=@S+800:4E49434B poke=@S+804:0 poke=@S+820:12345678 poke=@S+824:0 poke=@S+840:BE4BEA00 poke=@S+844:0 poke=@S+848:0 poke=@S+84C:48000077 poke=@S+850:0 poke=@S+860:434F4E54 poke=@S+864:48000078 poke=@S+868:0 arg=@S+820 at frame 1150",
+   "original_instructions": "14",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 poke=@S+800:4E49434B poke=@S+804:0 poke=@S+820:12345678 poke=@S+824:0 poke=@S+840:BE4BEA00 poke=@S+844:0 poke=@S+848:0 poke=@S+84C:48000077 poke=@S+850:0 poke=@S+860:434F4E54 poke=@S+864:48000078 poke=@S+868:0 arg=@S+840 at frame 1150",
+   "original_instructions": "23",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 poke=@S+800:4E49434B poke=@S+804:0 poke=@S+820:12345678 poke=@S+824:0 poke=@S+840:BE4BEA00 poke=@S+844:0 poke=@S+848:0 poke=@S+84C:48000077 poke=@S+850:0 poke=@S+860:434F4E54 poke=@S+864:48000078 poke=@S+868:0 arg=@S+860 at frame 1150",
+   "original_instructions": "16",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=1032830 at frame 1150",
+   "original_instructions": "218",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014DC80": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "14",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "14",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #3",
+   "original_instructions": "14",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #4",
+   "original_instructions": "1097",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #5",
+   "original_instructions": "14",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "natural call #6",
+   "original_instructions": "14",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014D855": [
+  {
+   "check": "probe poke=@S+0:715C3A55 poke=@S+4:5C65 poke=@S+20:2A5C3A55 poke=@S+24:0 poke=@S+40:5C3A55 arg=@S+20 arg=@S+600 at frame 1150",
+   "original_instructions": "122",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E0C0": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "3655",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+40:6E006E poke=@S+44:0 arg=@S+0 arg=@S+40 at frame 1150",
+   "original_instructions": "1060",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x00143AE8": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "95",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:6E5C3A55 poke=@S+24:6F64  arg=@S+20 arg=@S+100 arg=@S+108 arg=@S+110 at frame 1150",
+   "original_instructions": "73",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:6E5C3A55 poke=@S+24:6F64  arg=@S+0 arg=0 arg=0 arg=0 at frame 1150",
+   "original_instructions": "90",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe poke=@S+0:5C3A55 poke=@S+20:6E5C3A55 poke=@S+24:6F64  arg=@S+0 arg=@S+100 arg=@S+108 arg=@S+110 at frame 1150",
+   "original_instructions": "98",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:C0000022 ret=1:5 poke=@S+0:5C3A55 poke=@S+20:6E5C3A55 poke=@S+24:6F64  arg=@S+0 arg=@S+100 arg=0 arg=0 at frame 1150",
+   "original_instructions": "61",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E375": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "31",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+0 arg=@S+200 at frame 1150",
+   "original_instructions": "103",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 arg=@S+0 arg=@S+200 at frame 1150",
+   "original_instructions": "41",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+0 arg=@S+200 poke=@S+F00:1 at frame 1150",
+   "original_instructions": "103",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+0 arg=@S+200 poke=@S+F00:21 at frame 1150",
+   "original_instructions": "103",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E478": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "71",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+100 at frame 1150",
+   "original_instructions": "743",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+600 at frame 1150",
+   "original_instructions": "743",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 arg=@S+600 at frame 1150",
+   "original_instructions": "153",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+600 poke=@S+F00:6 at frame 1150",
+   "original_instructions": "743",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+F00:AA arg=@S+600 at frame 1150",
+   "original_instructions": "153",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E459": [
+  {
+   "check": "probe arg=*@S+0 arg=@S+100 at frame 1150",
+   "original_instructions": "21",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=1032830 arg=@S+100 at frame 1150",
+   "original_instructions": "390",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E337": [
+  {
+   "check": "probe arg=*@S+0 arg=@S+200 arg=21371 at frame 1150",
+   "original_instructions": "81",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=*@S+0 arg=@S+200 arg=0 at frame 1150",
+   "original_instructions": "81",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=*@S+0 arg=@S+200 arg=21371 poke=@S+F00:2 at frame 1150",
+   "original_instructions": "81",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=*@S+0 arg=@S+200 arg=0 poke=@S+F00:3 at frame 1150",
+   "original_instructions": "81",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=*@S+0 arg=@S+200 arg=21371 poke=@S+F00:4 at frame 1150",
+   "original_instructions": "81",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=*@S+0 arg=@S+200 arg=21371 poke=@S+F00:5 at frame 1150",
+   "original_instructions": "81",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=48000005 arg=@S+200 arg=21371 poke=@S+F00:22 at frame 1150",
+   "original_instructions": "69",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=48000005 arg=@S+200 arg=0 poke=@S+F00:23 at frame 1150",
+   "original_instructions": "67",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=48000005 arg=@S+200 arg=21371 poke=@S+F00:24 at frame 1150",
+   "original_instructions": "67",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=48000005 arg=@S+200 arg=21371 poke=@S+F00:25 at frame 1150",
+   "original_instructions": "63",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x0014E3DB": [
+  {
+   "check": "probe arg=@S+200 arg=1032830 arg=@S+600 at frame 1150",
+   "original_instructions": "380",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+200 arg=1032830 arg=@S+600 poke=@S+F00:7 at frame 1150",
+   "original_instructions": "380",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+200 arg=1032830 arg=@S+600 poke=@S+F00:8 at frame 1150",
+   "original_instructions": "143",
+   "date": "2026-11-09"
+  },
+  {
+   "check": "probe arg=@S+200 arg=1032830 arg=@S+600 poke=@S+F00:9 at frame 1150",
+   "original_instructions": "11",
+   "date": "2026-11-09"
+  }
+ ],
+ "0x00148D12": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "21",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #5",
+   "original_instructions": "21",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=77020C:0 at frame 1150",
+   "original_instructions": "320",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=760028:0 at frame 1150",
+   "original_instructions": "316",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=77020C:0 at frame 1150",
+   "original_instructions": "33",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x001476B9": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "147",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x0014D79A": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "26",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x001468ED": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "428",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x00146901": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "24",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+0:2 arg=@S+0 arg=0 arg=0 at frame 1150",
+   "original_instructions": "16",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+0:4 arg=@S+0 arg=0 arg=0 at frame 1150",
+   "original_instructions": "18",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+0:10 arg=@S+0 arg=0 arg=0 at frame 1150",
+   "original_instructions": "16",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x0014168B": [
+  {
+   "check": "probe arg=@S+0 at frame 1150",
+   "original_instructions": "277",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x00148892": [
+  {
+   "check": "probe poke=@S+40:725C3A55 poke=@S+44:316E poke=@S+60:725C3A55 poke=@S+64:326E arg=@S+40 arg=@S+60 at frame 1150",
+   "original_instructions": "382",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+40:725C3A55 poke=@S+44:316E poke=@S+60:725C3A55 poke=@S+64:326E poke=@S+F00:1 arg=@S+40 arg=@S+60 at frame 1150",
+   "original_instructions": "382",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:1 poke=@S+F00:7 arg=@S+40 arg=@S+60 at frame 1150",
+   "original_instructions": "11",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x00146C54": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "25",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+0:6E5C3A55 poke=@S+4:6F6E arg=@S+0 at frame 1150",
+   "original_instructions": "43",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x001434DF": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "42",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:1 ecx=FFFFFFFF arg=0 arg=@S+40 at frame 1150",
+   "original_instructions": "34",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:1 ecx=5 poke=@S+F00:2 arg=0 arg=0 at frame 1150",
+   "original_instructions": "19",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+F00:8 arg=0 arg=@S+40 at frame 1150",
+   "original_instructions": "15",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x0014694F": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "384",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+80:2 arg=@S+80 arg=0 at frame 1150",
+   "original_instructions": "12",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+80:4 poke=@S+F00:3 arg=@S+80 arg=0 at frame 1150",
+   "original_instructions": "14",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=@S+80:1 poke=@S+F00:4 arg=@S+80 arg=0 at frame 1150",
+   "original_instructions": "10",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+80:10 poke=@S+F00:9 arg=@S+80 arg=0 at frame 1150",
+   "original_instructions": "13",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x0014877E": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "3796",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x001476CB": [
+  {
+   "check": "natural call #40",
+   "original_instructions": "1077",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "974",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+0:6425 arg=0 arg=@S+0 arg=5 at frame 1150",
+   "original_instructions": "297",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x00147BC9": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "102",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+0:2C2C612C poke=@S+4:2C2C62 poke=@S+40:2C arg=@S+0 arg=@S+40 at frame 1150",
+   "original_instructions": "137",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:1 arg=0 arg=@S+40 at frame 1150",
+   "original_instructions": "140",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:2 arg=0 arg=@S+40 at frame 1150",
+   "original_instructions": "118",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:3 arg=0 arg=@S+40 at frame 1150",
+   "original_instructions": "104",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+80:6463 arg=@S+80 arg=@S+40 at frame 1150",
+   "original_instructions": "125",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x0014AEAB": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "283",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe arg=0 arg=0 at frame 1150",
+   "original_instructions": "250",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe arg=FFFFFFF0 arg=1 at frame 1150",
+   "original_instructions": "12",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=310660:3 arg=1 arg=5 at frame 1150",
+   "original_instructions": "254",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=285320:1 poke=310660:1 arg=FFFFFFF0 arg=1 at frame 1150",
+   "original_instructions": "22",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x00148828": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "239",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=285320:0 arg=20 at frame 1150",
+   "original_instructions": "244",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x0014F7E4": [
+  {
+   "check": "natural call #2",
+   "original_instructions": "75",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:1 st0=2.0 st0=0.5 at frame 1150",
+   "original_instructions": "75",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:2 st0=0.0 st0=2.0 at frame 1150",
+   "original_instructions": "77",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:3 st0=-8.0 st0=3.0 at frame 1150",
+   "original_instructions": "99",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:4 st0=-8.0 st0=0.5 at frame 1150",
+   "original_instructions": "229",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:5 st0=2.0 st0=2000.0 at frame 1150",
+   "original_instructions": "301",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:6 st0=2.0 st0=-2000.0 at frame 1150",
+   "original_instructions": "336",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:8 st0=2.0 st0=7FF0000000000000 at frame 1150",
+   "original_instructions": "97",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:9 st0=2.0 st0=7FF8000000000000 at frame 1150",
+   "original_instructions": "213",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:10 st0=0.0 st0=-1.0 at frame 1150",
+   "original_instructions": "253",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:11 st0=1e-310 st0=0.5 at frame 1150",
+   "original_instructions": "79",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:12 st0=-2.0 st0=2.0 at frame 1150",
+   "original_instructions": "99",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:13 st0=0.0 st0=0.0 at frame 1150",
+   "original_instructions": "53",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:7 st0=7FF0000000000000 st0=2.0 at frame 1150",
+   "original_instructions": "114",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:21 st0=-0.0 st0=3.0 at frame 1150",
+   "original_instructions": "78",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:22 st0=-0.0 st0=-3.0 at frame 1150",
+   "original_instructions": "254",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:23 st0=0.0 st0=-2.0 at frame 1150",
+   "original_instructions": "254",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:24 st0=-2.0 st0=3.0 at frame 1150",
+   "original_instructions": "99",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:25 st0=-2.0 st0=-0.5 at frame 1150",
+   "original_instructions": "229",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:26 st0=1e-310 st0=-0.5 at frame 1150",
+   "original_instructions": "79",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:27 st0=7FF8000000000000 st0=2.0 at frame 1150",
+   "original_instructions": "232",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:28 st0=7FF4000000000000 st0=2.0 at frame 1150",
+   "original_instructions": "187",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:29 st0=2.0 st0=7FF4000000000000 at frame 1150",
+   "original_instructions": "178",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:30 st0=FFF0000000000000 st0=3.0 at frame 1150",
+   "original_instructions": "216",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:31 st0=0.5 st0=FFF0000000000000 at frame 1150",
+   "original_instructions": "101",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:32 st0=1e300 st0=2.0 at frame 1150",
+   "original_instructions": "301",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:33 st0=1e-300 st0=2.0 at frame 1150",
+   "original_instructions": "336",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "68",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #100",
+   "original_instructions": "75",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #20000",
+   "original_instructions": "76",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #5000",
+   "original_instructions": "76",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #3000",
+   "original_instructions": "75",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #4000",
+   "original_instructions": "76",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "natural call #8000",
+   "original_instructions": "76",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x00147A23": [
+  {
+   "check": "natural call #50",
+   "original_instructions": "86",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:1 arg=0 arg=40040000 at frame 1150",
+   "original_instructions": "85",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:2 arg=0 arg=C0040000 at frame 1150",
+   "original_instructions": "85",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:3 arg=0 arg=40080000 at frame 1150",
+   "original_instructions": "83",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:4 arg=0 arg=80000000 at frame 1150",
+   "original_instructions": "83",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:5 arg=8800759C arg=7E37E43C at frame 1150",
+   "original_instructions": "83",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:6 arg=0 arg=7FF00000 at frame 1150",
+   "original_instructions": "82",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:7 arg=0 arg=FFF00000 at frame 1150",
+   "original_instructions": "85",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:8 arg=0 arg=7FF80000 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:9 arg=0 arg=7FF40000 at frame 1150",
+   "original_instructions": "211",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:10 arg=9999999A arg=3FB99999 at frame 1150",
+   "original_instructions": "85",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x001488BE": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "110",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:1 arg=0 arg=40040000 arg=@S+100 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:2 arg=0 arg=C0040000 arg=@S+100 at frame 1150",
+   "original_instructions": "107",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:3 arg=0 arg=40080000 arg=@S+100 at frame 1150",
+   "original_instructions": "109",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:4 arg=0 arg=C0080000 arg=@S+100 at frame 1150",
+   "original_instructions": "109",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:5 arg=0 arg=80000000 arg=@S+100 at frame 1150",
+   "original_instructions": "109",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:6 arg=0 arg=7FF00000 arg=@S+100 at frame 1150",
+   "original_instructions": "126",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:7 arg=0 arg=FFF00000 arg=@S+100 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:8 arg=0 arg=7FF80000 arg=@S+100 at frame 1150",
+   "original_instructions": "153",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:9 arg=0 arg=7FF40000 arg=@S+100 at frame 1150",
+   "original_instructions": "234",
+   "date": "2026-11-10"
+  },
+  {
+   "check": "probe poke=@S+F00:10 arg=8800759C arg=7E37E43C arg=@S+100 at frame 1150",
+   "original_instructions": "109",
+   "date": "2026-11-10"
+  }
+ ],
+ "0x00151FB2": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "78",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "natural call #2",
+   "original_instructions": "78",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "natural call #100",
+   "original_instructions": "78",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:1 st0=5.5 st0=2.0 at frame 1150",
+   "original_instructions": "78",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:2 st0=0.0 st0=2.0 at frame 1150",
+   "original_instructions": "73",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:3 st0=5.0 st0=0.0 at frame 1150",
+   "original_instructions": "240",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:4 st0=7FF0000000000000 st0=2.0 at frame 1150",
+   "original_instructions": "240",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:5 st0=5.0 st0=7FF0000000000000 at frame 1150",
+   "original_instructions": "240",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:6 st0=7FF8000000000000 st0=2.0 at frame 1150",
+   "original_instructions": "196",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:7 st0=5.0 st0=7FF8000000000000 at frame 1150",
+   "original_instructions": "195",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:8 st0=7FF8000000000000 st0=7FF8000000000000 at frame 1150",
+   "original_instructions": "200",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:9 st0=-7.5 st0=2.0 at frame 1150",
+   "original_instructions": "78",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:11 st0=7FF4000000000000 st0=2.0 at frame 1150",
+   "original_instructions": "240",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:12 st0=-0.0 st0=3.0 at frame 1150",
+   "original_instructions": "73",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:13 st0=0.0 st0=0.0 at frame 1150",
+   "original_instructions": "240",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+F00:14 st0=1e-310 st0=3.0 at frame 1150",
+   "original_instructions": "78",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x0014B032": [
+  {
+   "check": "probe arg=0 at frame 1150",
+   "original_instructions": "69",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe arg=FFFFFFFC at frame 1150",
+   "original_instructions": "71",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe arg=4E4 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe arg=3A4 at frame 1150",
+   "original_instructions": "5204",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe arg=1234 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=310404:0 arg=4E4 at frame 1150",
+   "original_instructions": "603",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=310524:5 arg=0 at frame 1150",
+   "original_instructions": "3827",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x0014D9B3": [
+  {
+   "check": "probe poke=@S+0:00434241 arg=@S at frame 1150",
+   "original_instructions": "33",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe poke=@S+10:0 arg=@S+10 at frame 1150",
+   "original_instructions": "21",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x00142DB1": [
+  {
+   "check": "probe stub=1 arg=5 at frame 1150",
+   "original_instructions": "6",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x0014170A": [
+  {
+   "check": "probe stub=1 poke=@S+20:5C3A44 arg=@S+20 arg=0 at frame 1150",
+   "original_instructions": "21",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe stub=1 poke=@S+30:5C3A45 arg=@S+30 arg=@S+40 ret=0:7 at frame 1150",
+   "original_instructions": "21",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe stub=1 poke=267E88:141E5D arg=@S+20 arg=@S+40 ret=0:9 at frame 1150",
+   "original_instructions": "19",
+   "date": "2026-11-11"
+  },
+  {
+   "check": "probe stub=1 poke=267E88:0 arg=@S+20 arg=0 at frame 1150",
+   "original_instructions": "21",
+   "date": "2026-11-11"
+  }
+ ],
+ "0x001492F1": [
+  {
+   "check": "natural call #2000",
+   "original_instructions": "696",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:1 poke=@S+100:636261 poke=@S+104:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "171",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:2 poke=@S+100:0 poke=@S+104:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "16",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:3 poke=@S+100:25303031 poke=@S+104:6B6F2025 poke=@S+108:0 poke=@S+10C:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "405",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:4 poke=@S+100:64352D25 poke=@S+104:642B257C poke=@S+108:6420257C poke=@S+10C:3530257C poke=@S+110:23257C64 poke=@S+114:23257C78 poke=@S+118:23257C6F poke=@S+11C:6F poke=@S+120:0 poke=@S+200:2A poke=@S+204:7 poke=@S+208:7 poke=@S+20C:2A poke=@S+210:FF poke=@S+214:8 poke=@S+218:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "3083",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:5 poke=@S+100:7C642A25 poke=@S+104:7C642A25 poke=@S+108:642A2E25 poke=@S+10C:2A2E257C poke=@S+110:31257C64 poke=@S+114:64342E30 poke=@S+118:0 poke=@S+11C:0 poke=@S+200:5 poke=@S+204:1 poke=@S+208:FFFFFFFB poke=@S+20C:2 poke=@S+210:3 poke=@S+214:9 poke=@S+218:FFFFFFFF poke=@S+21C:9 poke=@S+220:4D arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "2592",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:6 poke=@S+100:7C646825 poke=@S+104:7C756825 poke=@S+108:7C646C25 poke=@S+10C:7C756C25 poke=@S+110:646825 poke=@S+114:0 poke=@S+200:1FFFF poke=@S+204:1FFFF poke=@S+208:FFFFFFFE poke=@S+20C:FFFFFFFE poke=@S+210:8000 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "3116",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:7 poke=@S+100:34364925 poke=@S+104:49257C64 poke=@S+108:7C783436 poke=@S+10C:34364925 poke=@S+110:49257C75 poke=@S+114:7C643233 poke=@S+118:7C644925 poke=@S+11C:714925 poke=@S+120:0 poke=@S+200:FFFFFFFE poke=@S+204:FFFFFFFF poke=@S+208:89ABCDEF poke=@S+20C:1234567 poke=@S+210:5 poke=@S+214:1 poke=@S+218:FFFFFFFF poke=@S+21C:3 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "3785",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:8 poke=@S+100:257C6325 poke=@S+104:77257C43 poke=@S+108:68257C63 poke=@S+10C:6C257C63 poke=@S+110:63 poke=@S+114:0 poke=@S+200:41 poke=@S+204:42 poke=@S+208:43 poke=@S+20C:44 poke=@S+210:45 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "1236",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:9 poke=@S+100:257C7325 poke=@S+104:7C73332E poke=@S+108:7C733525 poke=@S+10C:73352D25 poke=@S+110:7C poke=@S+114:0 poke=@S+200:@S+300 poke=@S+204:@S+300 poke=@S+208:@S+300 poke=@S+20C:@S+300 poke=@S+300:6C6C6568 poke=@S+304:6F arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "1568",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:A poke=@S+100:257C7325 poke=@S+104:77257C53 poke=@S+108:68257C73 poke=@S+10C:6C257C53 poke=@S+110:73 poke=@S+114:0 poke=@S+200:0 poke=@S+204:0 poke=@S+208:0 poke=@S+20C:0 poke=@S+210:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "2833",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:B poke=@S+100:257C5325 poke=@S+104:257C7377 poke=@S+108:7C53322E poke=@S+10C:7C736C25 poke=@S+110:736825 poke=@S+114:0 poke=@S+200:@S+308 poke=@S+204:@S+308 poke=@S+208:@S+308 poke=@S+20C:@S+308 poke=@S+210:@S+300 poke=@S+300:6968 poke=@S+304:0 poke=@S+308:690077 poke=@S+30C:650064 poke=@S+310:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "2275",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:C poke=@S+100:257C5A25 poke=@S+104:257C5A77 poke=@S+108:5A257C5A poke=@S+10C:0 poke=@S+110:0 poke=@S+200:@S+300 poke=@S+204:@S+308 poke=@S+208:0 poke=@S+20C:@S+310 poke=@S+300:60005 poke=@S+304:0 poke=@S+308:A0008 poke=@S+30C:0 poke=@S+310:40003 poke=@S+314:0 poke=@S+304:@S+340 poke=@S+30C:@S+350 poke=@S+314:0 poke=@S+340:69736E61 poke=@S+344:21 poke=@S+350:690077 poke=@S+354:650064 poke=@S+358:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "1537",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:D poke=@S+100:257C6425 poke=@S+104:75257C69 poke=@S+108:7C6F257C poke=@S+10C:257C7825 poke=@S+110:70257C58 poke=@S+114:64257C poke=@S+118:0 poke=@S+200:FFFFFF85 poke=@S+204:7B poke=@S+208:FFFFFFFF poke=@S+20C:1FF poke=@S+210:BEEF poke=@S+214:BEEF poke=@S+218:12345 poke=@S+21C:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "4670",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:E poke=@S+100:64302E25 poke=@S+104:302E257C poke=@S+108:23257C78 poke=@S+10C:7C6F302E poke=@S+110:2E383025 poke=@S+114:257C6433 poke=@S+118:257C5823 poke=@S+11C:30313023 poke=@S+120:78 poke=@S+124:0 poke=@S+200:0 poke=@S+204:0 poke=@S+208:0 poke=@S+20C:5 poke=@S+210:AB poke=@S+214:AB arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "2862",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:F poke=@S+100:6E256261 poke=@S+104:68256463 poke=@S+108:6E poke=@S+10C:0 poke=@S+200:@S+300 poke=@S+204:@S+304 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "407",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:10 poke=@S+100:257C6525 poke=@S+104:66257C45 poke=@S+108:7C67257C poke=@S+10C:4725 poke=@S+110:0 poke=@S+200:6D5CFAAD poke=@S+204:40934A45 poke=@S+208:F46ED246 poke=@S+20C:3F201F31 poke=@S+210:0 poke=@S+214:C00A0000 poke=@S+218:D9D7BDBB poke=@S+21C:3DDB7CDF poke=@S+220:78B58C40 poke=@S+224:4415AF1D arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "27530",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:11 poke=@S+100:302E2325 poke=@S+104:2E257C66 poke=@S+108:257C6630 poke=@S+10C:257C6723 poke=@S+110:7C67302E poke=@S+114:2E303125 poke=@S+118:257C6633 poke=@S+11C:2E30312D poke=@S+120:257C6532 poke=@S+124:257C662B poke=@S+128:257C6620 poke=@S+12C:2E303130 poke=@S+130:6632 poke=@S+134:0 poke=@S+200:0 poke=@S+204:40080000 poke=@S+208:0 poke=@S+20C:40040000 poke=@S+210:0 poke=@S+214:3FF80000 poke=@S+218:0 poke=@S+21C:40FE2400 poke=@S+220:F01B866E poke=@S+224:400921F9 poke=@S+228:66666666 poke=@S+22C:403F6666 poke=@S+230:0 poke=@S+234:3FF00000 poke=@S+238:0 poke=@S+23C:40000000 poke=@S+240:0 poke=@S+244:BFF80000 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "45102",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:12 poke=@S+100:30322E25 poke=@S+104:6630 poke=@S+108:0 poke=@S+200:55555555 poke=@S+204:3FD55555 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "14515",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:13 poke=@S+100:30362E25 poke=@S+104:257C6630 poke=@S+108:3030332E poke=@S+10C:65 poke=@S+110:0 poke=@S+200:55555555 poke=@S+204:3FE55555 poke=@S+208:0 poke=@S+20C:3FF80000 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "47834",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:14 poke=@S+100:257C7125 poke=@S+104:257C21 poke=@S+108:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "317",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:15 poke=@S+100:25FE6181 poke=@S+104:64 poke=@S+108:0 poke=@S+200:1 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "434",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:16 poke=@S+100:7C633525 poke=@S+104:63352D25 poke=@S+108:3530257C poke=@S+10C:2D257C64 poke=@S+110:7C643530 poke=@S+114:35302B25 poke=@S+118:64 poke=@S+11C:0 poke=@S+200:41 poke=@S+204:42 poke=@S+208:7 poke=@S+20C:7 poke=@S+210:7 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "2236",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:3 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:17 poke=@S+100:64636261 poke=@S+104:64256665 poke=@S+108:0 poke=@S+10C:0 poke=@S+200:1 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "245",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:0 poke=@S+4:0 poke=@S+8:0 poke=@S+C:42 poke=@S+F00:18 poke=@S+100:73256261 poke=@S+104:6463 poke=@S+108:0 poke=@S+200:@S+300 poke=@S+300:7A7978 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "370",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:19 poke=@S+100:257C5325 poke=@S+104:43 poke=@S+108:0 poke=@S+200:@S+300 poke=@S+204:263A poke=@S+300:41263A poke=@S+304:0 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "418",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:1 poke=@S+100:30362E25 poke=@S+104:257C6430 poke=@S+108:3030372E poke=@S+10C:78 poke=@S+110:0 poke=@S+200:5 poke=@S+204:6 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "77518",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=205C18:80000000 poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:2 poke=@S+100:25816181 poke=@S+104:7C64 poke=@S+108:0 poke=@S+200:1 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "252",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe stub=1 ret=0:0 poke=205C18:0 poke=@S+0:@S+400 poke=@S+4:7FFFFFFF poke=@S+8:@S+400 poke=@S+C:42 poke=@S+F00:3 poke=@S+100:35322E25 poke=@S+104:7C6630 poke=@S+108:0 poke=@S+200:0 poke=@S+204:3FE00000 arg=@S arg=@S+100 arg=@S+200 at frame 1150",
+   "original_instructions": "12193",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #3000",
+   "original_instructions": "451",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #100",
+   "original_instructions": "17",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x00149263": [
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:5 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:3 eax=1241 ecx=@S esi=@S+20 at frame 1150",
+   "original_instructions": "15",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:0 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:4 eax=12F1 ecx=@S esi=@S+20 at frame 1150",
+   "original_instructions": "34",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:0 poke=@S+4:0 poke=@S+8:0 poke=@S+C:42 poke=@S+20:5 eax=1241 ecx=@S esi=@S+20 at frame 1150",
+   "original_instructions": "6",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:0 poke=@S+8:0 poke=@S+C:2 poke=@S+20:6 eax=1241 ecx=@S esi=@S+20 at frame 1150",
+   "original_instructions": "302",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #5000",
+   "original_instructions": "16",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #500",
+   "original_instructions": "16",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x00149296": [
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:9 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:7 eax=@S+20 arg=2A arg=4 arg=@S at frame 1150",
+   "original_instructions": "102",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:2 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:8 eax=@S+20 arg=2A arg=4 arg=@S at frame 1150",
+   "original_instructions": "96",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:9 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:9 eax=@S+20 arg=2A arg=FFFFFFFF arg=@S at frame 1150",
+   "original_instructions": "10",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #300",
+   "original_instructions": "11",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #10",
+   "original_instructions": "11",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x001492BA": [
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:9 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:A poke=@S+40:64636261 eax=@S+20 ecx=@S+40 edi=@S arg=4 at frame 1150",
+   "original_instructions": "109",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:2 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:B poke=@S+40:64636261 eax=@S+20 ecx=@S+40 edi=@S arg=4 at frame 1150",
+   "original_instructions": "102",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:0 poke=@S+4:0 poke=@S+8:0 poke=@S+C:42 poke=@S+20:C poke=@S+40:64636261 eax=@S+20 ecx=@S+40 edi=@S arg=4 at frame 1150",
+   "original_instructions": "14",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+0:@S+400 poke=@S+4:9 poke=@S+8:@S+400 poke=@S+C:42 poke=@S+20:D eax=@S+20 ecx=@S+40 edi=@S arg=0 at frame 1150",
+   "original_instructions": "13",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #3000",
+   "original_instructions": "62",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #100",
+   "original_instructions": "398",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x001487FC": [
+  {
+   "check": "probe poke=@S+F00:2 arg=FFFFFFF0 arg=1 at frame 1150",
+   "original_instructions": "4",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3 arg=7FFFFF00 arg=1 at frame 1150",
+   "original_instructions": "132",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4 arg=7FFFFF00 arg=0 at frame 1150",
+   "original_instructions": "121",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5 arg=20 arg=0 at frame 1150",
+   "original_instructions": "240",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "233",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x001487D5": [
+  {
+   "check": "probe poke=@S+F00:6 arg=0 at frame 1150",
+   "original_instructions": "233",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:7 poke=310660:3 arg=11 at frame 1150",
+   "original_instructions": "232",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:8 poke=310660:1 arg=11 at frame 1150",
+   "original_instructions": "230",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "225",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x00143F23": [
+  {
+   "check": "probe poke=@S+F00:9 at frame 1150",
+   "original_instructions": "2",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "3",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #100",
+   "original_instructions": "3",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:77 at frame 1150",
+   "original_instructions": "2",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x0014883A": [
+  {
+   "check": "probe poke=@S+F00:1 arg=0 at frame 1150",
+   "original_instructions": "36",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "198",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x00143F0C": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "153",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x00145432": [
+  {
+   "check": "natural call #1",
+   "original_instructions": "436",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #40",
+   "original_instructions": "222",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #400",
+   "original_instructions": "230",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1 arg=*30BEB4 arg=0 arg=0 at frame 1150",
+   "original_instructions": "218",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2 arg=*30BEB4 arg=0 arg=1 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3 arg=*30BEB4 arg=0 arg=8 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4 arg=*30BEB4 arg=0 arg=10 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5 arg=*30BEB4 arg=0 arg=11 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6 arg=*30BEB4 arg=0 arg=18 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:7 arg=*30BEB4 arg=0 arg=28 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:8 arg=*30BEB4 arg=0 arg=64 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:9 arg=*30BEB4 arg=0 arg=C8 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:A arg=*30BEB4 arg=0 arg=12C at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:B arg=*30BEB4 arg=0 arg=1F4 at frame 1150",
+   "original_instructions": "213",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:C arg=*30BEB4 arg=0 arg=2BC at frame 1150",
+   "original_instructions": "213",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:D arg=*30BEB4 arg=0 arg=3E8 at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:E arg=*30BEB4 arg=0 arg=5DC at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:F arg=*30BEB4 arg=0 arg=7D0 at frame 1150",
+   "original_instructions": "205",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:10 arg=*30BEB4 arg=0 arg=7EE at frame 1150",
+   "original_instructions": "194",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:11 arg=*30BEB4 arg=0 arg=7F8 at frame 1150",
+   "original_instructions": "439",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:12 arg=*30BEB4 arg=0 arg=BB8 at frame 1150",
+   "original_instructions": "194",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:13 arg=*30BEB4 arg=0 arg=1388 at frame 1150",
+   "original_instructions": "439",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:14 arg=*30BEB4 arg=0 arg=D21E at frame 1150",
+   "original_instructions": "435",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:15 arg=*30BEB4 arg=9 arg=113 at frame 1150",
+   "original_instructions": "290",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:16 arg=*30BEB4 arg=0 arg=77 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:17 arg=*30BEB4 arg=0 arg=379 at frame 1150",
+   "original_instructions": "213",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:18 arg=*30BEB4 arg=0 arg=263B at frame 1150",
+   "original_instructions": "435",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:19 arg=*30BEB4 arg=9 arg=27A4 at frame 1150",
+   "original_instructions": "2974",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1A arg=*30BEB4 arg=9 arg=32D at frame 1150",
+   "original_instructions": "419",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1B arg=*30BEB4 arg=0 arg=45 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1C arg=*30BEB4 arg=0 arg=A5E9 at frame 1150",
+   "original_instructions": "435",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1D arg=*30BEB4 arg=0 arg=12A at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1E arg=*30BEB4 arg=0 arg=267C at frame 1150",
+   "original_instructions": "177",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1F arg=*30BEB4 arg=1 arg=111 at frame 1150",
+   "original_instructions": "226",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:20 arg=*30BEB4 arg=0 arg=E9 at frame 1150",
+   "original_instructions": "242",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:21 arg=*30BEB4 arg=9 arg=65B at frame 1150",
+   "original_instructions": "641",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:22 arg=*30BEB4 arg=1 arg=10D at frame 1150",
+   "original_instructions": "471",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:23 arg=*30BEB4 arg=1 arg=446B at frame 1150",
+   "original_instructions": "427",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:24 arg=*30BEB4 arg=1 arg=B0 at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:25 arg=*30BEB4 arg=8 arg=28 at frame 1150",
+   "original_instructions": "237",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:26 arg=*30BEB4 arg=0 arg=4C2 at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:27 arg=*30BEB4 arg=0 arg=FAB5 at frame 1150",
+   "original_instructions": "435",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:28 arg=*30BEB4 arg=1 arg=9F at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:29 arg=*30BEB4 arg=8 arg=B2 at frame 1150",
+   "original_instructions": "273",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2A arg=*30BEB4 arg=0 arg=159 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2B arg=*30BEB4 arg=0 arg=4A30 at frame 1150",
+   "original_instructions": "435",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2C arg=*30BEB4 arg=0 arg=32F at frame 1150",
+   "original_instructions": "213",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2D arg=*30BEB4 arg=1 arg=398 at frame 1150",
+   "original_instructions": "205",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2E arg=*30BEB4 arg=1 arg=9685 at frame 1150",
+   "original_instructions": "427",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2F arg=*30BEB4 arg=0 arg=7E5 at frame 1150",
+   "original_instructions": "177",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:30 arg=*30BEB4 arg=0 arg=AA at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:31 arg=*30BEB4 arg=8 arg=F9 at frame 1150",
+   "original_instructions": "290",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:32 arg=*30BEB4 arg=8 arg=DE78 at frame 1150",
+   "original_instructions": "15351",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:33 arg=*30BEB4 arg=9 arg=4E1 at frame 1150",
+   "original_instructions": "528",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:34 arg=*30BEB4 arg=9 arg=F1C5 at frame 1150",
+   "original_instructions": "15932",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:35 arg=*30BEB4 arg=0 arg=CC at frame 1150",
+   "original_instructions": "221",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:36 arg=*30BEB4 arg=0 arg=3DB at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:37 arg=*30BEB4 arg=0 arg=7E1 at frame 1150",
+   "original_instructions": "181",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:38 arg=*30BEB4 arg=9 arg=2B9 at frame 1150",
+   "original_instructions": "407",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:39 arg=*30BEB4 arg=9 arg=113 at frame 1150",
+   "original_instructions": "310",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3A arg=*30BEB4 arg=1 arg=7270 at frame 1150",
+   "original_instructions": "437",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3B arg=*30BEB4 arg=8 arg=B9D5 at frame 1150",
+   "original_instructions": "12349",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3C arg=*30BEB4 arg=1 arg=3F at frame 1150",
+   "original_instructions": "229",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3D arg=*30BEB4 arg=0 arg=3D8 at frame 1150",
+   "original_instructions": "233",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3E arg=*30BEB4 arg=0 arg=B0 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3F arg=*30BEB4 arg=8 arg=7109 at frame 1150",
+   "original_instructions": "7690",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:40 arg=*30BEB4 arg=8 arg=15D0 at frame 1150",
+   "original_instructions": "1583",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:41 arg=*30BEB4 arg=8 arg=8DA8 at frame 1150",
+   "original_instructions": "9521",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:42 arg=*30BEB4 arg=9 arg=745 at frame 1150",
+   "original_instructions": "673",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:43 arg=*30BEB4 arg=0 arg=B0C1 at frame 1150",
+   "original_instructions": "445",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:44 arg=*30BEB4 arg=0 arg=64 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:45 arg=*30BEB4 arg=0 arg=10A at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:46 arg=*30BEB4 arg=8 arg=F at frame 1150",
+   "original_instructions": "241",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:47 arg=*30BEB4 arg=8 arg=ECF3 at frame 1150",
+   "original_instructions": "15622",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:48 arg=*30BEB4 arg=0 arg=7A4 at frame 1150",
+   "original_instructions": "205",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:49 arg=*30BEB4 arg=0 arg=F1 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4A arg=*30BEB4 arg=8 arg=FD75 at frame 1150",
+   "original_instructions": "16677",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4B arg=*30BEB4 arg=0 arg=2C at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4C arg=*30BEB4 arg=8 arg=E623 at frame 1150",
+   "original_instructions": "15186",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4D arg=*30BEB4 arg=0 arg=CB at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4E arg=*30BEB4 arg=0 arg=5CD at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4F arg=*30BEB4 arg=9 arg=52CF at frame 1150",
+   "original_instructions": "5749",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:50 arg=*30BEB4 arg=0 arg=10000 at frame 1150",
+   "original_instructions": "445",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:51 arg=*30BEB4 arg=0 arg=40000 at frame 1150",
+   "original_instructions": "445",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:52 arg=*30BEB4 arg=0 arg=7F000 at frame 1150",
+   "original_instructions": "1103",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:53 arg=*30BEB4 arg=0 arg=80000 at frame 1150",
+   "original_instructions": "461",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:54 arg=*30BEB4 arg=0 arg=100000 at frame 1150",
+   "original_instructions": "145",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:55 arg=*30BEB4 arg=0 arg=300000 at frame 1150",
+   "original_instructions": "145",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:56 arg=*30BEB4 arg=0 arg=FE000 at frame 1150",
+   "original_instructions": "1108",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:57 arg=*30BEB4 arg=0 arg=FF000 at frame 1150",
+   "original_instructions": "145",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:58 arg=*30BEB4 arg=0 arg=7D1 at frame 1150",
+   "original_instructions": "226",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:59 arg=*30BEB4 arg=0 arg=545 at frame 1150",
+   "original_instructions": "238",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5A arg=*30BEB4 arg=0 arg=13C at frame 1150",
+   "original_instructions": "235",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5B arg=*30BEB4 arg=0 arg=30 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5C arg=*30BEB4 arg=0 arg=66D at frame 1150",
+   "original_instructions": "205",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5D arg=*30BEB4 arg=0 arg=43C at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5E arg=*30BEB4 arg=0 arg=37A at frame 1150",
+   "original_instructions": "213",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5F arg=*30BEB4 arg=0 arg=69A at frame 1150",
+   "original_instructions": "205",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:60 arg=*30BEB4 arg=0 arg=38 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:61 arg=*30BEB4 arg=0 arg=1B7 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:62 arg=*30BEB4 arg=0 arg=409 at frame 1150",
+   "original_instructions": "209",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:63 arg=*30BEB4 arg=0 arg=616 at frame 1150",
+   "original_instructions": "205",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:64 arg=*30BEB4 arg=0 arg=213 at frame 1150",
+   "original_instructions": "230",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:65 arg=*30BEB4 arg=0 arg=6AC at frame 1150",
+   "original_instructions": "467",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:66 arg=*30BEB4 arg=0 arg=75 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:67 arg=*30BEB4 arg=0 arg=722 at frame 1150",
+   "original_instructions": "222",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:68 arg=*30BEB4 arg=0 arg=543 at frame 1150",
+   "original_instructions": "234",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:69 arg=*30BEB4 arg=0 arg=69C at frame 1150",
+   "original_instructions": "467",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6A arg=*30BEB4 arg=0 arg=44C at frame 1150",
+   "original_instructions": "226",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6B arg=*30BEB4 arg=0 arg=440 at frame 1150",
+   "original_instructions": "234",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6C arg=*30BEB4 arg=0 arg=6F2 at frame 1150",
+   "original_instructions": "467",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6D arg=*30BEB4 arg=0 arg=63B at frame 1150",
+   "original_instructions": "222",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6E arg=*30BEB4 arg=0 arg=4E0 at frame 1150",
+   "original_instructions": "229",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6F arg=*30BEB4 arg=0 arg=63C at frame 1150",
+   "original_instructions": "467",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:70 arg=*30BEB4 arg=0 arg=16C at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:71 arg=*30BEB4 arg=0 arg=3CD at frame 1150",
+   "original_instructions": "230",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:72 arg=*30BEB4 arg=0 arg=47F at frame 1150",
+   "original_instructions": "471",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:73 arg=*30BEB4 arg=0 arg=291 at frame 1150",
+   "original_instructions": "213",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:74 arg=*30BEB4 arg=0 arg=64D at frame 1150",
+   "original_instructions": "222",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:75 arg=*30BEB4 arg=0 arg=71F at frame 1150",
+   "original_instructions": "467",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:76 arg=*30BEB4 arg=0 arg=7FFFFF00 at frame 1150",
+   "original_instructions": "96",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:77 arg=*30BEB4 arg=8 arg=1000000 at frame 1150",
+   "original_instructions": "96",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:78 arg=*30BEB4 arg=8 arg=20000 at frame 1150",
+   "original_instructions": "33213",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1 arg=*30BEB4 arg=0 arg=29B0 save=@S+E00 at frame 1150",
+   "original_instructions": "137",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2 arg=*30BEB4 arg=0 arg=100 save=@S+E04 at frame 1150",
+   "original_instructions": "435",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3 arg=*30BEB4 arg=0 arg=100 save=@S+E08 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4 arg=*30BEB4 arg=0 arg=100 save=@S+E0C at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5 arg=*30BEB4 arg=0 arg=100 save=@S+E10 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:7 arg=*30BEB4 arg=0 arg=100 save=@S+E08 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:A arg=*30BEB4 arg=0 arg=100 save=@S+E10 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:B arg=*30BEB4 arg=0 arg=100 save=@S+E08 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:D arg=*30BEB4 arg=0 arg=F0 save=@S+E08 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:E arg=*30BEB4 arg=0 arg=910 save=@S+E14 at frame 1150",
+   "original_instructions": "194",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:F arg=*30BEB4 arg=0 arg=10 save=@S+E18 at frame 1150",
+   "original_instructions": "231",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:10 arg=*30BEB4 arg=0 arg=2010 save=@S+E1C at frame 1150",
+   "original_instructions": "439",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:11 arg=*30BEB4 arg=0 arg=10 save=@S+E20 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:14 arg=*30BEB4 arg=0 arg=14F0 save=@S+E24 at frame 1150",
+   "original_instructions": "215",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:15 arg=*30BEB4 arg=0 arg=FEEF0 save=@S+E28 at frame 1150",
+   "original_instructions": "1149",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:16 arg=*30BEB4 arg=0 arg=FEEF0 save=@S+E2C at frame 1150",
+   "original_instructions": "1211",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:17 arg=*30BEB4 arg=0 arg=1F0 save=@S+E30 at frame 1150",
+   "original_instructions": "234",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:18 arg=*30BEB4 arg=0 arg=10 save=@S+E34 at frame 1150",
+   "original_instructions": "246",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1C arg=*30BEB4 arg=0 arg=FFF0 save=@S+E38 at frame 1150",
+   "original_instructions": "530",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6 arg=*30BEB4 arg=0 arg=10 save=@S+E3C at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:8 arg=*30BEB4 arg=0 arg=100 save=@S+E08 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:B arg=*30BEB4 arg=0 arg=100 save=@S+E10 at frame 1150",
+   "original_instructions": "113",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:C arg=*30BEB4 arg=0 arg=100 save=@S+E08 at frame 1150",
+   "original_instructions": "129",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:E arg=*30BEB4 arg=0 arg=F0 save=@S+E08 at frame 1150",
+   "original_instructions": "175",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:F arg=*30BEB4 arg=0 arg=910 save=@S+E14 at frame 1150",
+   "original_instructions": "194",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:10 arg=*30BEB4 arg=0 arg=10 save=@S+E18 at frame 1150",
+   "original_instructions": "231",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:11 arg=*30BEB4 arg=0 arg=2010 save=@S+E1C at frame 1150",
+   "original_instructions": "439",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:12 arg=*30BEB4 arg=0 arg=10 save=@S+E20 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:15 arg=*30BEB4 arg=0 arg=14F0 save=@S+E24 at frame 1150",
+   "original_instructions": "215",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:16 arg=*30BEB4 arg=0 arg=FEEF0 save=@S+E28 at frame 1150",
+   "original_instructions": "1149",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:17 arg=*30BEB4 arg=0 arg=FEEF0 save=@S+E2C at frame 1150",
+   "original_instructions": "1211",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:18 arg=*30BEB4 arg=0 arg=1F0 save=@S+E30 at frame 1150",
+   "original_instructions": "234",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:19 arg=*30BEB4 arg=0 arg=10 save=@S+E34 at frame 1150",
+   "original_instructions": "246",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1D arg=*30BEB4 arg=0 arg=FFF0 save=@S+E38 at frame 1150",
+   "original_instructions": "530",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1E arg=*30BEB4 arg=0 arg=7FFF0 save=@S+E40 at frame 1150",
+   "original_instructions": "508",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1F arg=*30BEB4 arg=0 arg=812F0 save=@S+E44 at frame 1150",
+   "original_instructions": "537",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:20 arg=*30BEB4 arg=0 arg=10 save=@S+E48 at frame 1150",
+   "original_instructions": "235",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:23 arg=*30BEB4 arg=0 arg=1FF0 save=@S+E4C at frame 1150",
+   "original_instructions": "530",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:24 poke=[30BEB4]+14:0 arg=*30BEB4 arg=0 arg=1000000 at frame 1150",
+   "original_instructions": "78",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:25 poke=[30BEB4]+14:2 arg=*30BEB4 arg=8 arg=30 at frame 1150",
+   "original_instructions": "251",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:26 stub=1 poke=[4020]+250:@S+800 poke=@S+814:143F29 arg=*30BEB4 arg=0 arg=40 at frame 1150",
+   "original_instructions": "234",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:27 poke=[4020]+250:0 arg=*30BEB4 arg=1 arg=40 at frame 1150",
+   "original_instructions": "221",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:28 arg=*30BEB4 arg=0 arg=FDFF0 save=@S+E80 at frame 1150",
+   "original_instructions": "551",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:29 arg=*30BEB4 arg=0 arg=FDFF0 save=@S+E84 at frame 1150",
+   "original_instructions": "1167",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2A arg=*30BEB4 arg=0 arg=FDFF0 save=@S+E88 at frame 1150",
+   "original_instructions": "535",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2B arg=*30BEB4 arg=0 arg=FDFF0 save=@S+E8C at frame 1150",
+   "original_instructions": "535",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2C arg=*30BEB4 arg=0 arg=FDFF0 save=@S+E90 at frame 1150",
+   "original_instructions": "535",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2D arg=*30BEB4 arg=0 arg=7FF0 save=@S+E94 at frame 1150",
+   "original_instructions": "544",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:2 arg=*30BEB4 arg=0 arg=FF7F0 save=@S+E04 at frame 1150",
+   "original_instructions": "145",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:4 arg=*30BEB4 arg=1 arg=FF7F0 save=@S+E08 at frame 1150",
+   "original_instructions": "138",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:6 arg=*30BEB4 arg=0 arg=2FF0 save=@S+E0C at frame 1150",
+   "original_instructions": "435",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:7 arg=*30BEB4 arg=0 arg=10 save=@S+E10 at frame 1150",
+   "original_instructions": "217",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:9 arg=*30BEB4 arg=0 arg=8F0 save=@S+E14 at frame 1150",
+   "original_instructions": "181",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:A arg=*30BEB4 arg=0 arg=10 save=@S+E18 at frame 1150",
+   "original_instructions": "221",
+   "date": "2026-11-12"
+  }
+ ],
+ "0x00145BAD": [
+  {
+   "check": "probe poke=@S+F00:6 arg=*30BEB4 arg=0 arg=[@S+E08]+0 at frame 1150",
+   "original_instructions": "146",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:8 arg=*30BEB4 arg=0 arg=[@S+E08]+0 at frame 1150",
+   "original_instructions": "146",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:9 arg=*30BEB4 arg=0 arg=[@S+E10]+0 at frame 1150",
+   "original_instructions": "170",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:C arg=*30BEB4 arg=0 arg=[@S+E08]+0 at frame 1150",
+   "original_instructions": "170",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:12 arg=*30BEB4 arg=0 arg=[@S+E14]+0 at frame 1150",
+   "original_instructions": "141",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:13 arg=*30BEB4 arg=0 arg=[@S+E1C]+0 at frame 1150",
+   "original_instructions": "160",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:19 arg=*30BEB4 arg=0 arg=[@S+E30]+0 at frame 1150",
+   "original_instructions": "146",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1A arg=*30BEB4 arg=0 arg=[@S+E2C]+0 at frame 1150",
+   "original_instructions": "372",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1B arg=*30BEB4 arg=0 arg=[@S+E28]+0 at frame 1150",
+   "original_instructions": "373",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:7 arg=*30BEB4 arg=0 arg=[@S+E08]+0 at frame 1150",
+   "original_instructions": "146",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:9 arg=*30BEB4 arg=0 arg=[@S+E08]+0 at frame 1150",
+   "original_instructions": "146",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:A arg=*30BEB4 arg=0 arg=[@S+E10]+0 at frame 1150",
+   "original_instructions": "131",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:D arg=*30BEB4 arg=0 arg=[@S+E08]+0 at frame 1150",
+   "original_instructions": "146",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:13 arg=*30BEB4 arg=0 arg=[@S+E14]+0 at frame 1150",
+   "original_instructions": "141",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:14 arg=*30BEB4 arg=0 arg=[@S+E1C]+0 at frame 1150",
+   "original_instructions": "160",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1A arg=*30BEB4 arg=0 arg=[@S+E30]+0 at frame 1150",
+   "original_instructions": "146",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1B arg=*30BEB4 arg=0 arg=[@S+E2C]+0 at frame 1150",
+   "original_instructions": "372",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1C arg=*30BEB4 arg=0 arg=[@S+E28]+0 at frame 1150",
+   "original_instructions": "373",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:21 arg=*30BEB4 arg=0 arg=[@S+E44]+0 at frame 1150",
+   "original_instructions": "359",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:22 arg=*30BEB4 arg=0 arg=[@S+E40]+0 at frame 1150",
+   "original_instructions": "361",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:1 arg=*30BEB4 arg=0 arg=0 at frame 1150",
+   "original_instructions": "43",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:3 arg=*30BEB4 arg=0 arg=[@S+E04]+0 at frame 1150",
+   "original_instructions": "91",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:5 arg=*30BEB4 arg=1 arg=[@S+E08]+0 at frame 1150",
+   "original_instructions": "83",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:8 arg=*30BEB4 arg=0 arg=[@S+E0C]+0 at frame 1150",
+   "original_instructions": "150",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:B arg=*30BEB4 arg=0 arg=[@S+E14]+0 at frame 1150",
+   "original_instructions": "141",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:C stub=1 poke=[4020]+250:@S+800 poke=@S+814:143F29 arg=*30BEB4 arg=0 arg=[@S+E18]+0 at frame 1150",
+   "original_instructions": "215",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "probe poke=@S+F00:D poke=[4020]+250:0 arg=*30BEB4 arg=1 arg=[@S+E10]+0 at frame 1150",
+   "original_instructions": "201",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #1",
+   "original_instructions": "175",
+   "date": "2026-11-12"
+  },
+  {
+   "check": "natural call #300",
+   "original_instructions": "237",
+   "date": "2026-11-12"
   }
  ]
 }

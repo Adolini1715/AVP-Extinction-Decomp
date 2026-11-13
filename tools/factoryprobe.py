@@ -269,5 +269,5 @@ if ok and promoted and '--no-commit' not in a:
         sys.exit(1)
     subprocess.run(['git', 'add', '-A', 'src', 'verified.json', 'verified_paths.json', 'sweep', 'tools'], cwd=DEC)
     subprocess.run(['git', 'commit', '-q', '-m', 'factoryprobe: %d functions no run calls, verified on objects created by their own factories in forks of monkey replays (gates OK)\n\n%s' % (len(promoted), TRAILER)], cwd=DEC)
-    subprocess.run(['git', 'push', '-q', 'origin', 'main'], cwd=DEC)
+    subprocess.run(['git', 'push', '-q', 'origin', 'HEAD:decomp-history'], cwd=DEC)
     log('committed')

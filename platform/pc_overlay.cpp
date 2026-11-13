@@ -1,9 +1,8 @@
-/* The in-game settings overlay (F10): resolution, window or fullscreen,
- * widescreen, frame cap and mouse speed, changed live and saved to avpe.ini,
- * plus the controls list. Drawn over the game's picture with its own small
- * GL program and an embedded font; takes the keyboard and mouse while open.
- * Arrows or the mouse move between rows, Left / Right (or a click on a
- * value's arrows) change a value, Enter picks a button, Esc or F10 closes. */
+/* The PC layer's own drawing over the game's picture (its own small GL
+ * program and an embedded font): the controls page's keyboard and mouse, the
+ * pointer marks, the drag box, the stance keys; and the settings the menus
+ * change (Options > PC Settings: resolution, window or fullscreen, widescreen,
+ * frame cap, mouse speed, button prompts), saved to avpe.ini. */
 #include "pc_platform.h"
 #include "pc_settings.h"
 #include <SDL.h>
@@ -30,6 +29,8 @@ Settings &S()
         s_set.renderW = s_set.renderH = 0;                  /* pc_render fills the resolution it chose */
         const char *e;
         s_set.fullscreen = (e = getenv("AVPE_PC_FULLSCREEN")) && atoi(e) != 0;
+        s_set.exclusive = (e = getenv("AVPE_PC_EXCLUSIVE")) && atoi(e) != 0;
+        s_set.swapMouse = (e = getenv("AVPE_PC_SWAPMOUSE")) && atoi(e) != 0;
         s_set.wide = !(e = getenv("AVPE_PC_WIDE")) || atoi(e) != 0;
         s_set.fps = (e = getenv("AVPE_PC_FPS")) ? atoi(e) : 60;
         if (s_set.fps < 0) s_set.fps = 0;
@@ -41,7 +42,7 @@ Settings &S()
 }
 bool SaveSettings()
 {
-    static const char *keys[] = {"AVPE_PC_SIZE", "AVPE_PC_RES", "AVPE_PC_FULLSCREEN", "AVPE_PC_WIDE", "AVPE_PC_FPS", "AVPE_PC_MOUSE", "AVPE_PC_PROMPTS"};
+    static const char *keys[] = {"AVPE_PC_SIZE", "AVPE_PC_RES", "AVPE_PC_FULLSCREEN", "AVPE_PC_EXCLUSIVE", "AVPE_PC_SWAPMOUSE", "AVPE_PC_WIDE", "AVPE_PC_FPS", "AVPE_PC_MOUSE", "AVPE_PC_PROMPTS"};
     std::vector<std::string> keep;
     if (FILE *f = fopen("avpe.ini", "r")) {
         char line[512];
@@ -64,6 +65,8 @@ bool SaveSettings()
     fprintf(f, "AVPE_PC_RES=%dx%d\n", s.renderW, s.renderH);
     if (!s.fullscreen) fprintf(f, "AVPE_PC_SIZE=%dx%d\n", s.renderW, s.renderH);
     fprintf(f, "AVPE_PC_FULLSCREEN=%d\nAVPE_PC_WIDE=%d\nAVPE_PC_FPS=%d\nAVPE_PC_MOUSE=%.2f\n", s.fullscreen ? 1 : 0, s.wide ? 1 : 0, s.fps, s.mouse);
+    fprintf(f, "AVPE_PC_EXCLUSIVE=%d\n", s.exclusive ? 1 : 0);
+    fprintf(f, "AVPE_PC_SWAPMOUSE=%d\n", s.swapMouse ? 1 : 0);
     fprintf(f, "AVPE_PC_PROMPTS=%s\n", PromptStyleKey(s.promptStyle));
     std::vector<std::string> kl;
     KeyIniLines(kl);
@@ -183,17 +186,7 @@ static float TextWrapped(float x, float y, float w, const char *s, const float c
     return y;
 }
 
-/* ---- the overlay --------------------------------------------------------- */
-static bool s_open, s_controls;
-static int s_row;                                           /* keyboard focus */
-static int s_mx, s_my, s_lastMx = -1, s_lastMy = -1;        /* cursor, window pixels */
-static int s_clickRow = -1, s_clickDir;                     /* this frame's click: row and -1 / 0 / +1 */
-static bool s_enter;
-static int s_crow;                                          /* the controls page's focused action */
-static bool s_capture;                                      /* waiting for the new key of s_crow */
-static char s_note[96];                                     /* "saved" and the like */
-static uint32_t s_noteUntil;
-
+/* ---- the settings the menus change (pc_settings_menu.cpp: Options > PC Settings) ---- */
 struct Mode { int w, h; };
 static std::vector<Mode> s_modes;
 static void CollectModes()
@@ -242,7 +235,10 @@ static void Change(int row, int dir)
         if (i >= (int)s_modes.size()) i = 0;
         ApplyRenderSize(s_modes[i].w, s_modes[i].h);
         break; }
-    case RowDisplay: ApplyFullscreen(!s.fullscreen); break;
+    case RowDisplay: {                                      /* Window, Borderless, Exclusive, in turn */
+        const int m = !s.fullscreen ? 0 : s.exclusive ? 2 : 1;
+        ApplyDisplay((m + dir + 3) % 3);
+        break; }
     case RowWide: s.wide = !s.wide; break;
     case RowPrompts: s.promptStyle = (s.promptStyle + dir + PromptStyleCount) % PromptStyleCount; break;
     case RowFps: {
@@ -259,150 +255,12 @@ static void Change(int row, int dir)
         break; }
     }
 }
-static void Activate(int row)
+/* the menus' PC Settings rows (pc_settings_menu.cpp): row 0..5 as the first six rows above, one step */
+void SettingsChange(int row, int dir)
 {
-    switch (row) {
-    case RowControls: s_controls = true; break;
-    case RowSave:
-        snprintf(s_note, sizeof s_note, SaveSettings() ? "Saved to avpe.ini" : "Could not write avpe.ini");
-        s_noteUntil = SDL_GetTicks() + 2500;
-        break;
-    case RowClose: s_open = false; break;
-    default: Change(row, +1); break;
-    }
+    if (row == RowRes) CollectModes();                      /* (the list of sizes is made here, when it is first wanted) */
+    Change(row, dir);
 }
-
-bool OverlayOpen() { return s_open; }
-
-static void SetOpen(bool open)
-{
-    if (open == s_open) return;
-    s_open = open;
-    s_controls = false;
-    s_capture = false;
-    if (open) {
-        CollectModes();
-        s_row = 0;
-        s_lastMx = s_mx; s_lastMy = s_my;                   /* no hover until the mouse moves */
-        SDL_SetRelativeMouseMode(SDL_FALSE);
-        SDL_ShowCursor(SDL_ENABLE);
-    } else {
-        bool menu = MenuMouseActive();
-        if (!getenv("AVPE_PC_NOGRAB")) SDL_SetRelativeMouseMode(menu ? SDL_FALSE : SDL_TRUE);
-        SDL_ShowCursor(menu ? SDL_ENABLE : SDL_DISABLE);
-    }
-    fprintf(stderr, "[PC] settings overlay %s\n", open ? "open" : "closed");
-}
-
-/* layout, in 720p units scaled by s_scale; shared by draw and hit testing */
-struct Layout { float x, y, w, h, rowY0, rowH, valueX, arrowL, arrowR; };
-static Layout L()
-{
-    Layout l;
-    float W = (float)DrawableW(), H = (float)DrawableH();
-    s_scale = std::max(0.5f, std::min(W / 1280.0f, H / 720.0f));
-    l.w = (s_controls ? 1000 : 640) * s_scale; l.h = (s_controls ? 630 : 530) * s_scale;
-    l.x = (W - l.w) / 2; l.y = (H - l.h) / 2;
-    l.rowY0 = l.y + 70 * s_scale; l.rowH = 40 * s_scale;
-    l.valueX = l.x + 310 * s_scale; l.arrowL = l.valueX - 30 * s_scale; l.arrowR = l.x + l.w - 60 * s_scale;
-    return l;
-}
-
-bool OverlayFrame(const unsigned char *keyCur, const unsigned char *keyPrev, int mouseX, int mouseY,
-                  unsigned buttons, unsigned prevButtons, int wheel, unsigned short padButtons, const unsigned char *padAnalog)
-{
-    auto hit = [&](int dik) { return keyCur[dik] && !keyPrev[dik]; };
-    static unsigned short padPrev; static unsigned char analogPrev[8];
-    auto padHit = [&](int bit) { return (padButtons & bit) && !(padPrev & bit); };
-    auto anaHit = [&](int i) { return padAnalog[i] > 0x40 && analogPrev[i] <= 0x40; };
-    bool toggle = hit(0x44);                                /* F10 */
-    s_mx = mouseX; s_my = mouseY;
-    if (!s_open) {
-        if (toggle) SetOpen(true);
-        padPrev = padButtons; memcpy(analogPrev, padAnalog, 8);
-        return s_open;
-    }
-    if (s_controls && s_capture && (hit(0x01) || anaHit(1))) {   /* Esc while waiting for a key: cancel */
-        s_capture = false;
-        padPrev = padButtons; memcpy(analogPrev, padAnalog, 8);
-        return true;
-    }
-    if (toggle || hit(0x01) || anaHit(1)) {                 /* F10, Esc, B */
-        if (s_controls) s_controls = false; else SetOpen(false);
-        padPrev = padButtons; memcpy(analogPrev, padAnalog, 8);
-        return true;                                        /* the key that closed it is not also the game's (Esc would pause) */
-    }
-    s_mx = mouseX; s_my = mouseY;
-    Layout l = L();
-    if (s_controls) {
-        const int n = KeyActionCount(), half = (n + 1) / 2;
-        auto note = [](const char *t) { snprintf(s_note, sizeof s_note, "%s", t); s_noteUntil = SDL_GetTicks() + 3500; };
-        if (s_capture) {                                    /* the next key down is the new key */
-            for (int k = 1; k < 256; k++) {
-                if (!hit(k)) continue;
-                if (k == 0xD3 || k == 0x0E) KeyActionSet(s_crow, 0);           /* Delete, Backspace: the default */
-                else if (!KeyActionSet(s_crow, k)) { note("Shift, Ctrl, Alt, Esc and F10 stay as they are."); break; }
-                s_capture = false;
-                SaveSettings();
-                int c = KeyActionConflict(s_crow);
-                char t[96];
-                if (c >= 0) snprintf(t, sizeof t, "%s is also on %s: change one of them.", DikName(KeyActionKey(s_crow)), KeyActionLabel(c));
-                else snprintf(t, sizeof t, "%s: %s (saved).", KeyActionLabel(s_crow), DikName(KeyActionKey(s_crow)));
-                note(t);
-                break;
-            }
-            padPrev = padButtons; memcpy(analogPrev, padAnalog, 8);
-            return true;
-        }
-        if (hit(0xC8) || padHit(1)) s_crow = (s_crow + n - 1) % n;
-        if (hit(0xD0) || padHit(2)) s_crow = (s_crow + 1) % n;
-        if (hit(0xCB) || padHit(4) || hit(0xCD) || padHit(8)) s_crow = s_crow < half ? std::min(n - 1, s_crow + half) : s_crow - half;
-        if (hit(0x13)) { KeyActionsReset(); SaveSettings(); note("All keys back to the defaults (saved)."); }   /* R */
-        if (hit(0x1C) || hit(0x9C) || hit(0x39) || anaHit(0)) s_capture = true;
-        /* the mouse: a row under it is focused when it moves; a click changes that key */
-        const float sc = s_scale, colW = (l.w - 48 * sc) / 2, rowH = 30 * sc;
-        int row = -1;
-        int col = mouseX < l.x + 24 * sc + colW ? 0 : 1;
-        int r = (int)((mouseY - l.rowY0) / rowH);
-        if (mouseX >= l.x && mouseX < l.x + l.w && mouseY >= l.rowY0 && r >= 0 && r < half && col * half + r < n) row = col * half + r;
-        bool moved = mouseX != s_lastMx || mouseY != s_lastMy;
-        s_lastMx = mouseX; s_lastMy = mouseY;
-        if (row >= 0 && moved) s_crow = row;
-        if (row >= 0 && (buttons & 1) && !(prevButtons & 1)) { s_crow = row; s_capture = true; }
-        padPrev = padButtons; memcpy(analogPrev, padAnalog, 8);
-        return true;
-    }
-    /* keyboard and pad */
-    if (getenv("AVPE_PC_INPUTLOG"))
-        for (int k = 0; k < 256; k++) if (hit(k)) fprintf(stderr, "[PC] overlay key %02X row %d\n", k, s_row);
-    if (hit(0xC8) || padHit(1)) s_row = (s_row + RowCount - 1) % RowCount;
-    if (hit(0xD0) || padHit(2)) s_row = (s_row + 1) % RowCount;
-    if (hit(0xCB) || padHit(4)) Change(s_row, -1);
-    if (hit(0xCD) || padHit(8)) Change(s_row, +1);
-    if (hit(0x1C) || hit(0x9C) || hit(0x39) || anaHit(0)) Activate(s_row);
-    /* mouse: hovering a row focuses it; a click on the arrows changes it, elsewhere activates */
-    int row = -1;
-    if (mouseX >= l.x && mouseX < l.x + l.w) {
-        int r = (int)((mouseY - l.rowY0) / l.rowH);
-        if (mouseY >= l.rowY0 && r >= 0 && r < RowCount) row = r;
-    }
-    bool moved = mouseX != s_lastMx || mouseY != s_lastMy;
-    s_lastMx = mouseX; s_lastMy = mouseY;
-    if (row >= 0 && moved) s_row = row;                     /* the mouse focuses a row only when it moves */
-    if (row >= 0 && (buttons & 1) && !(prevButtons & 1)) {
-        if (row <= RowPrompts && mouseX < l.valueX) Change(row, -1);
-        else if (row <= RowPrompts && mouseX >= l.arrowR) Change(row, +1);
-        else Activate(row);
-    }
-    if (wheel && row >= 0 && row <= RowPrompts) Change(row, wheel > 0 ? +1 : -1);
-    padPrev = padButtons; memcpy(analogPrev, padAnalog, 8);
-    return true;
-}
-
-static const float kPanel[4] = {0.04f, 0.07f, 0.10f, 0.92f}, kEdge[4] = {0.35f, 0.75f, 0.95f, 1.0f};
-static const float kText[4] = {0.85f, 0.92f, 0.97f, 1.0f}, kDim[4] = {0.55f, 0.65f, 0.72f, 1.0f};
-static const float kHi[4] = {0.20f, 0.45f, 0.65f, 0.55f}, kAccent[4] = {1.0f, 0.85f, 0.35f, 1.0f};
-static const float kShade[4] = {0, 0, 0, 0.45f};
 
 static void Flush()
 {
@@ -426,76 +284,6 @@ static void Flush()
     glDrawArrays(GL_TRIANGLES, 0, (GLsizei)s_vtx.size());
     glBindVertexArray(0);
 }
-
-void OverlayDraw()
-{
-    if (!s_open) return;
-    InitDraw();
-    s_vtx.clear();
-    Layout l = L();
-    float W = (float)DrawableW(), H = (float)DrawableH(), sc = s_scale;
-    Rect(0, 0, W, H, kShade);
-    Rect(l.x - 2 * sc, l.y - 2 * sc, l.w + 4 * sc, l.h + 4 * sc, kEdge);
-    Rect(l.x, l.y, l.w, l.h, kPanel);
-    float lineH = kFontLineH * sc;
-    TextDisplay(l.x + 24 * sc, l.y + 22 * sc, s_controls ? "CONTROLS" : "SETTINGS", kAccent, 20 * sc);
-    if (s_controls) {
-        /* two columns of the rebindable actions: the name, then its key in a box */
-        static const float kBox[4] = {0.10f, 0.18f, 0.26f, 1.0f}, kRed[4] = {1.0f, 0.45f, 0.40f, 1.0f};
-        const int n = KeyActionCount(), half = (n + 1) / 2;
-        const float cap = 11 * sc, colW = (l.w - 48 * sc) / 2, rowH = 30 * sc, y0 = l.rowY0, boxW = 150 * sc;
-        for (int i = 0; i < n; i++) {
-            const int col = i / half, r = i % half;
-            float x = l.x + 24 * sc + col * colW, y = y0 + r * rowH;
-            if (i == s_crow) Rect(x - 8 * sc, y - 2 * sc, colW - 8 * sc, rowH - 2 * sc, kHi);
-            Text(x, y + (rowH - lineH) / 2 - 2 * sc, KeyActionLabel(i), i == s_crow ? kText : kDim);
-            float bx = x + colW - 24 * sc - boxW, by = y + 2 * sc, bh = rowH - 8 * sc;
-            Rect(bx, by, boxW, bh, kBox);
-            const bool conflict = KeyActionConflict(i) >= 0, waiting = s_capture && i == s_crow;
-            const char *name = waiting ? "Press a key" : DikName(KeyActionKey(i));
-            float tw = DisplayWidth(name, cap);
-            TextDisplay(bx + (boxW - tw) / 2, by + (bh - cap) / 2, name, waiting ? kAccent : conflict ? kRed : (KeyActionIsDefault(i) ? kText : kAccent), cap);
-        }
-        static const char *const kFixed =
-            "Fixed: left click selects (drag: box, Shift: add); right click acts (Shift: attack-move, Alt: waypoint); "
-            "Alt held: order wheel; wheel: zoom; middle drag: turn. Ctrl + group key makes a group (Shift: adds), "
-            "a group key twice goes to it; Ctrl + A: all on screen; Esc: pause; F10: settings.";
-        float y = y0 + half * rowH + 12 * sc;
-        y = TextWrapped(l.x + 24 * sc, y, l.w - 48 * sc, kFixed, kDim);
-        const bool note = (uint32_t)SDL_GetTicks() < s_noteUntil;
-        char hint[160];
-        if (s_capture) snprintf(hint, sizeof hint, "Press the new key for %s. Esc cancels, Delete puts back the default.", KeyActionLabel(s_crow));
-        else snprintf(hint, sizeof hint, "%s", note ? s_note : "Enter or a click: change a key. R: all keys back to the defaults. Esc: back.");
-        Text(l.x + 24 * sc, l.y + l.h - 40 * sc, hint, s_capture || note ? kAccent : kDim);
-    } else {
-        const Settings &s = S();
-        char res[32], fps[16], mouse[16];
-        snprintf(res, sizeof res, "%d x %d", s.renderW, s.renderH);
-        snprintf(fps, sizeof fps, s.fps ? "%d" : "Off", s.fps);
-        snprintf(mouse, sizeof mouse, "%.2f", s.mouse);
-        struct { const char *name, *value; } rows[RowCount] = {
-            {"Resolution", res}, {"Display", s.fullscreen ? "Fullscreen" : "Window"}, {"Widescreen", s.wide ? "On" : "Off"},
-            {"Frame rate cap", fps}, {"Mouse speed", mouse}, {"Button prompts", PromptStyleName(s.promptStyle)}, {"Controls", ""}, {"Save settings", ""}, {"Close", ""}};
-        const float cap = 13 * sc;
-        for (int i = 0; i < RowCount; i++) {
-            float y = l.rowY0 + i * l.rowH;
-            if (i == s_row) Rect(l.x + 12 * sc, y, l.w - 24 * sc, l.rowH, kHi);
-            float ty = y + (l.rowH - lineH) / 2;               /* the body font's line top */
-            float cy = ty + kFontAscent * sc - cap;            /* the display font on the same baseline */
-            TextDisplay(l.x + 24 * sc, cy, rows[i].name, i == s_row ? (i >= RowControls ? kAccent : kText) : kDim, cap);
-            if (i <= RowPrompts) {
-                TextDisplay(l.arrowL, cy, "<", i == s_row ? kAccent : kDim, cap);
-                Text(l.valueX, ty, rows[i].value, kText);
-                TextDisplay(l.arrowR, cy, ">", i == s_row ? kAccent : kDim, cap);
-            }
-        }
-        const bool note = (uint32_t)SDL_GetTicks() < s_noteUntil;
-        const char *hint = note ? s_note : "Arrows or mouse to choose, Left / Right to change, Enter to pick, Esc to close.";
-        TextWrapped(l.x + 24 * sc, l.y + l.h - 62 * sc, l.w - 48 * sc, hint, note ? kAccent : kDim);
-    }
-    Flush();
-}
-
 
 /* ---- the controls page's keyboard and mouse ---------------------------------
  * Options > Controls (main menu) and Pause > Controls: a full keyboard and a
@@ -552,6 +340,67 @@ static float TextSizedWidth(const char *t, float asc, bool bold = false)
 static void Frame(float x, float y, float w, float h, float t, const float c[4])
 {
     Rect(x, y, w, t, c); Rect(x, y + h - t, w, t, c); Rect(x, y + t, t, h - 2 * t, c); Rect(x + w - t, y + t, t, h - 2 * t, c);
+}
+
+/* The Key Bindings page's scroll marks: a chevron above the rows when there are more above,
+ * and one below when there are more below, in the buttons' cyan (h: its height in pixels). */
+/* The Key Bindings page's Mouse Controls text: white, a black outline round every letter,
+ * the first line a heading; sized so the heading is headW wide (the game's text there). */
+void MouseTextDraw(const std::vector<std::string> &lines, float x, float y, float lineH, float headW)
+{
+    if (lines.empty()) return;
+    InitDraw();
+    s_vtx.clear();
+    static const float kWhite[4] = {1, 1, 1, 1}, kBlack[4] = {0, 0, 0, 1};
+    float asc = lineH * 0.42f;
+    const float w0 = TextSizedWidth(lines[0].c_str(), asc, true);
+    if (w0 > 0) asc *= headW / w0;
+    const float o = std::max(1.0f, asc * 0.12f);
+    for (size_t i = 0; i < lines.size(); i++) {
+        const float ly = y + lineH * (float)i + (i ? lineH * 0.25f : 0);   /* (a little room under the heading) */
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+                if (dx || dy) TextSized(x + dx * o, ly + dy * o, lines[i].c_str(), kBlack, asc, true);
+        TextSized(x, ly, lines[i].c_str(), kWhite, asc, true);
+    }
+    Flush();
+}
+
+/* the legend's Scroll icon, a key cap as the legend's Enter and Esc are, with a mouse on it
+ * (its wheel lit) */
+void ScrollIconDraw(float x0, float y0, float x1, float y1)
+{
+    InitDraw();
+    s_vtx.clear();
+    static const float kEdge[4] = {0.25f, 0.25f, 0.27f, 1}, kCap[4] = {0.90f, 0.90f, 0.91f, 1}, kSide[4] = {0.62f, 0.62f, 0.64f, 1};
+    static const float kInk[4] = {0.15f, 0.15f, 0.17f, 1}, kWheel[4] = {0.20f, 0.70f, 0.85f, 1};
+    const float w = x1 - x0, h = y1 - y0, t = std::max(1.0f, h * 0.07f);
+    Rect(x0, y0, w, h, kEdge);
+    Rect(x0 + t, y0 + t, w - 2 * t, h - 2 * t, kSide);              /* the cap's sides */
+    Rect(x0 + t, y0 + t, w - 2 * t, h * 0.72f - t, kCap);            /* its top */
+    const float mh = h * 0.52f, mw = mh * 0.66f, mx = x0 + (w - mw) / 2, my = y0 + h * 0.10f;
+    Rect(mx, my, mw, mh, kInk);                                     /* the mouse */
+    Rect(mx + mw / 2 - t * 0.6f, my + mh * 0.12f, t * 1.2f, mh * 0.34f, kWheel);   /* its wheel */
+    Flush();
+}
+
+void ScrollMarksDraw(float cx, float yTop, float yBot, float h, bool up, bool down)
+{
+    InitDraw();
+    s_vtx.clear();
+    static const float kMark[4] = {0.33f, 0.86f, 0.96f, 0.95f}, kShade[4] = {0, 0, 0, 0.45f};
+    const int n = std::max(4, (int)h);
+    auto chevron = [&](float cy, bool pointsUp) {
+        for (int pass = 0; pass < 2; pass++)                /* a dark edge, then the mark */
+            for (int i = 0; i < n; i++) {
+                const float w = (float)(i + 1) * 2.0f + (pass ? 0 : 2.0f);
+                const float y = pointsUp ? cy - n / 2.0f + i : cy + n / 2.0f - i - 1;
+                Rect(cx - w / 2, y - (pass ? 0 : 1), w, pass ? 1.0f : 3.0f, pass ? kMark : kShade);
+            }
+    };
+    if (up) chevron(yTop, true);
+    if (down) chevron(yBot, false);
+    Flush();
 }
 
 void ControlsArtDraw(float bx0, float by0, float bx1, float by1, bool numpad)
@@ -681,7 +530,13 @@ void StanceKeysDraw(const float arm[4][2], float k)
     s_vtx.clear();
     const float save = s_scale;
     s_scale = 9.0f * k / kFontAscent;                       /* capitals about 9 game pixels tall */
-    static const char *kKeys[4] = {"Z", "C", "V", "X"};
+    const char *kKeys[4];                                   /* up Aggressive, down Stand Ground, left No Attack, right Defensive */
+    for (int i = 0; i < 4; i++) {
+        static const int kAct[4] = {KA_AGGRESSIVE, KA_STAND, KA_NOATTACK, KA_DEFENSIVE};
+        static char buf[4][8];
+        snprintf(buf[i], sizeof buf[i], "%s", KeyCapShort(KeyActionKey(kAct[i])));
+        kKeys[i] = buf[i];
+    }
     static const float kWhite[4] = {1, 1, 1, 1}, kDark[4] = {0, 0, 0, 0.9f};
     const float o = std::max(1.0f, 0.9f * k);
     for (int i = 0; i < 4; i++) {

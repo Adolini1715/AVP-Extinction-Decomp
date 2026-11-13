@@ -29,6 +29,7 @@
 #include <cstring>
 #include <map>
 #include <string>
+#include <vector>
 
 using namespace avpe;
 extern "C" void avpe_dec_00134C20(void);   /* src/RendFont.cpp */
@@ -89,6 +90,87 @@ static void ReplaceAll(std::string &s, const char *a, const std::string &b)
     for (size_t i = 0; (i = s.find(a, i)) != std::string::npos; i += b.size()) s.replace(i, strlen(a), b);
 }
 
+/* The keyboard style's controls page, laid out afresh in two columns around the
+ * keyboard (the pad pictures' spots follow the Duke's leader lines, which this
+ * page has none of): each label's key icon in a column of its own, the label
+ * after it, rows in the order of the spots' heights. Wide menus move the
+ * columns to the screen's edges (code 8 places left of 0). */
+static bool ControlsPageKeys(std::string &s, int wox)
+{
+    /* what each label means on a keyboard: its column, the glyph of its key (the
+     * button the PC layout gives it, pc_prompts.cpp), in the order shown. The
+     * pad's three layouts word and order their labels a little differently; here
+     * a label is its own key whatever layout the page is on. */
+    struct Known { const char *label; int col, button; };
+    static const Known kKnown[] = {
+        {"Shift", 0, 0xAF}, {"Playfield Scroll", 0, '{'}, {"Change View", 0, 0x99}, {"Pause Menu", 0, 0x88},
+        {"Group 1", 0, 0xB1}, {"Group 2", 0, 0xB4}, {"Group 3", 0, 0xB2}, {"Group 4", 0, 0xB3}, {"Minimap", 0, '}'},
+        {"Command List", 1, 0xAE}, {"Go To Event", 1, 0xAB}, {"Go To Base", 1, 0xA9}, {"Action", 1, 0xAA},
+        {"Select / Deselect", 1, 0xAC}, {"Special Ability", 1, 0xAD}, {"Grouping", 1, 0xB0},
+    };
+    struct Run { int ox, oy, button, col, rank; std::string label; };
+    std::vector<Run> runs;
+    for (size_t i = 0; i < s.size();) {
+        if (s[i] == 7 && i + 8 <= s.size() && s[i + 4] == 11) {
+            Run r;
+            r.ox = atoi(s.substr(i + 1, 3).c_str());
+            r.oy = atoi(s.substr(i + 5, 3).c_str());
+            size_t j = s.find('\x07', i + 8);
+            if (j == std::string::npos) j = s.size();
+            r.label = s.substr(i + 8, j - (i + 8));
+            while (!r.label.empty() && (unsigned char)r.label.front() <= ' ') r.label.erase(0, 1);   /* (the text puts a space after the position) */
+            while (!r.label.empty() && (unsigned char)r.label.back() <= ' ') r.label.pop_back();
+            const std::string &name = r.label;
+            r.button = -1;
+            r.col = r.ox >= 300 ? 1 : 0;
+            r.rank = 100 + r.oy;                            /* a label this table lacks: by its spot, after the others */
+            for (const Spot &sp : kSpots)
+                if (sp.x == r.ox && sp.y == r.oy) r.button = sp.button;
+            if (r.button == 1) r.button = kStartGlyph;
+            else if (r.button == 2) r.button = kBackGlyph;
+            for (size_t k = 0; k < sizeof kKnown / sizeof kKnown[0]; k++)
+                if (name == kKnown[k].label) { r.col = kKnown[k].col; r.button = kKnown[k].button; r.rank = (int)k; }
+            if (name != "(R3 button)") runs.push_back(r);
+            i = j;
+        } else {
+            i++;
+        }
+    }
+    if (runs.empty()) return false;
+    std::stable_sort(runs.begin(), runs.end(), [](const Run &a, const Run &b) { return a.col != b.col ? a.col < b.col : a.rank < b.rank; });
+    const int kRowH = 24, kTop = 124, kIconW = 34, kLabelAt = 38;
+    auto put = [&](std::string &out, int x, int y) {
+        char pos[16];
+        if (x < 0) snprintf(pos, sizeof pos, "\x08%03d\x0B%03d", std::min(-x, 999), y);
+        else snprintf(pos, sizeof pos, "\x07%03d\x0B%03d", std::min(x, 999), y);
+        out += pos;
+    };
+    std::string out;
+    int row[2] = {0, 0};
+    for (const Run &r : runs) {
+        const int y = kTop + row[r.col]++ * kRowH;
+        const int colX = (r.col ? 428 + wox : 24 - wox);
+        const char *num = nullptr;                          /* the D-pad's weapon groups are the number keys */
+        switch (r.button) {
+        case 0xB1: num = "[1]"; break;
+        case 0xB4: num = "[2]"; break;
+        case 0xB2: num = "[3]"; break;
+        case 0xB3: num = "[4]"; break;
+        }
+        if (num) {
+            put(out, colX + (kIconW - kNumAdv) / 2, y);
+            out += num;
+        } else if (r.button > 2) {
+            put(out, colX + (kIconW - GlyphAdv((unsigned char)r.button)) / 2, y);
+            out += (char)r.button;
+        }
+        put(out, colX + kLabelAt, y);
+        out += r.label;
+    }
+    s = out;
+    return true;
+}
+
 /* a controls page: "\x07xxx\x0Byyy label" runs */
 static bool ControlsPage(std::string &s, int style)
 {
@@ -100,6 +182,7 @@ static bool ControlsPage(std::string &s, int style)
      * screen's edges (the board takes the middle); code 8 places left of 0 */
     const int wox = WideMenus() ? WideOffset() : 0;
     if (style == PromptXbox) return false;
+    if (keys) return ControlsPageKeys(s, wox);
     std::string out;
     size_t i = 0;
     while (i < s.size()) {
@@ -170,9 +253,43 @@ static bool ControlsPage(std::string &s, int style)
 
 } // namespace
 
+/* The Key Bindings page's Mouse Controls text (pc_settings_menu.cpp): its runs are placed
+ * in 4:3 layout units at the left; wide menus move them to the screen's edge (code 8:
+ * left of 0, as the controls page's labels), and Swap Mouse trades Left and Right. */
+static bool MouseControlsText(std::string &s)
+{
+    if (s.size() < 8 || s[0] != 7 || s.find("MOUSE CONTROLS") == std::string::npos) return false;
+    const int wox = WideMenus() ? WideOffset() : 0;
+    std::string out;
+    for (size_t i = 0; i < s.size();) {
+        if (s[i] == 7 && i + 8 <= s.size() && s[i + 4] == 11) {
+            const int x = atoi(s.substr(i + 1, 3).c_str()) - wox, y = atoi(s.substr(i + 5, 3).c_str());
+            char pos[16];
+            snprintf(pos, sizeof pos, "%c%03d\x0B%03d", x < 0 ? 8 : 7, std::min(std::abs(x), 999), y);
+            out += pos;
+            i += 8;
+        } else {
+            out += s[i++];
+        }
+    }
+    if (S().swapMouse) {
+        ReplaceAll(out, "Left Click", "\x01");
+        ReplaceAll(out, "Right Click", "Left Click");
+        ReplaceAll(out, "\x01", "Right Click");
+        ReplaceAll(out, "+Right", "+Left");
+    }
+    s = out;
+    return true;
+}
+
 /* the text for the current prompt style, or null to leave it */
 static const char *TextFilter(const char *t)
 {
+    if (strstr(t, "MOUSE CONTROLS")) {
+        static std::string m;
+        m = t;
+        return MouseControlsText(m) && m != t ? m.c_str() : nullptr;
+    }
     int style = PromptStyleEffective();
     if (style == PromptXbox) return nullptr;
     if (!strstr(t, "START") && !strstr(t, "Group 1")) return nullptr;

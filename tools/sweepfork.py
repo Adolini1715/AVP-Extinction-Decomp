@@ -313,6 +313,6 @@ if ok and promoted:
         sys.exit(1)
     subprocess.run(['git', 'add', '-A', 'src', 'verified.json', 'verified_paths.json', 'sweep', 'tools'], cwd=DEC)
     subprocess.run(['git', 'commit', '-q', '-m', 'sweepfork: %d functions no run calls, verified by probes on objects found by vtable in monkey replays (gates OK)\n\n%s' % (len(promoted), TRAILER)], cwd=DEC)
-    subprocess.run(['git', 'push', '-q', 'origin', 'main'], cwd=DEC)
+    subprocess.run(['git', 'push', '-q', 'origin', 'HEAD:decomp-history'], cwd=DEC)
     os.rename(STATE, LOGD + '/state.json')
     log('committed')

@@ -109,10 +109,12 @@ static uint8_t Kind(uint32_t obj)
 /* The object tree: which menu items draw with which CRender, whether a
  * game pointer exists, whether a full-screen menu does. */
 static uint32_t s_pointer;                                  /* the game's pointer object, if any */
+static bool s_ordering;                                     /* the Dropship Uplink or the Shrine is up (its entries drawn) */
 static void Scan(bool &pointer, bool &baseMenu)
 {
     s_renderItem.clear();
     pointer = baseMenu = false;
+    s_ordering = false;
     s_pointer = 0;
     static std::vector<uint32_t> stack;
     stack.clear();
@@ -137,6 +139,8 @@ static void Scan(bool &pointer, bool &baseMenu)
         /* The Dropship Uplink's and the Shrine's entries (GOrderingButton)
          * draw without entering the pick list: their box is the one the
          * menu art gives every entry, at the item's screen position. */
+        if (m32(o) == kVtOrderingButton && (m32(o + 0x10C) & ItemDisplayed))
+            s_ordering = true;
         if (m32(o) == kVtOrderingButton && (m32(o + 0x10C) & ItemDisplayed) && s_drawn.size() < 600) {
             int x = (int)mf(o + 0x1CC), y = (int)mf(o + 0x1D0);
             s_drawn.push_back({m32(o + 0x18), x - 8, y - 2, x + 168, y + 28});
@@ -362,7 +366,7 @@ static void CameraLimits()
 {
     float &lo = s_zoomLo, &hi = s_zoomHi;
     if (lo < 0) {
-        lo = 10.0f; hi = 45.0f;
+        lo = 10.0f; hi = 52.0f;                             /* (45 until tester feedback: a little further out) */
         if (const char *e = getenv("AVPE_PC_ZOOMRANGE"))
             if (sscanf(e, "%f,%f", &lo, &hi) != 2) lo = hi = 0;
     }
@@ -448,6 +452,7 @@ bool MenuItemSpan(uint32_t o, float &x0, float &x1)
 bool MenuMouseTakesClick() { return !s_active && s_hudSwallow; }
 
 bool MenuMouseActive() { return s_active; }
+bool OrderingMenuUp() { return s_ordering; }
 bool MenuMouseClickA() { return s_active && s_clickA; }
 
 /* Once a frame, from Poll, before the game reads its input. (x, y): the

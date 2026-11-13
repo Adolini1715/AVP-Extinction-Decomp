@@ -65,16 +65,78 @@ static int s_outW, s_outH;                      /* the window's drawable, pixels
 static GLuint s_fbo, s_fboColor, s_fboDepth;
 static const int kBackW = 640, kBackH = 480;    /* the game's back buffer */
 
+static int s_fsPad;                             /* 1 while fullscreen: the window's hidden top row */
+
 /* the picture's rectangle inside the window, in window (event) coordinates */
 static void ContentRect(int &x, int &y, int &w, int &h)
 {
     int ww = s_startW, wh = s_startH;
     if (s_window) SDL_GetWindowSize(s_window, &ww, &wh);
+    wh -= s_fsPad;
     double a = (double)s_winW / s_winH;
     if ((double)ww / wh > a) { h = wh; w = (int)(wh * a + 0.5); }
     else { w = ww; h = (int)(ww / a + 0.5); }
-    x = (ww - w) / 2; y = (wh - h) / 2;
+    x = (ww - w) / 2; y = s_fsPad + (wh - h) / 2;
 }
+
+/* Borderless fullscreen (the default "fullscreen") is a borderless window over the whole display, as in
+ * the Concrete Jungle port: SDL's mode is topmost and exclusive-looking, so Alt+Tab and the
+ * Snipping Tool fight it. The window is also one pixel taller than the display, with the extra
+ * row above the top edge (the picture is placed below it, s_fsPad). A window that exactly covers
+ * the monitor is promoted by Windows and the GL driver to direct scanout ("independent flip"),
+ * and every overlay (Alt+Tab, the Snipping Tool, the volume popup) then forces a switch back to
+ * composition: a flicker, and with HDR a brightness jump. One pixel off, it stays composed. */
+static int s_fsX, s_fsY, s_fsW, s_fsH;          /* the windowed rectangle, kept while fullscreen */
+static void SetBorderlessFullscreen(bool on)
+{
+    if (!s_window) return;
+    if (on) {
+        SDL_Rect b;
+        int d = SDL_GetWindowDisplayIndex(s_window);
+        if (d < 0) d = 0;
+        if (!s_fsPad) {
+            SDL_GetWindowPosition(s_window, &s_fsX, &s_fsY);
+            SDL_GetWindowSize(s_window, &s_fsW, &s_fsH);
+        }
+        if (SDL_GetDisplayBounds(d, &b) != 0) return;
+        SDL_SetWindowResizable(s_window, SDL_FALSE);
+        SDL_SetWindowBordered(s_window, SDL_FALSE);
+        SDL_SetWindowPosition(s_window, b.x, b.y - 1);
+        SDL_SetWindowSize(s_window, b.w, b.h + 1);
+        s_fsPad = 1;
+    } else {
+        s_fsPad = 0;
+        SDL_SetWindowBordered(s_window, SDL_TRUE);
+        SDL_SetWindowResizable(s_window, SDL_TRUE);
+        if (s_fsW > 0) { SDL_SetWindowSize(s_window, s_fsW, s_fsH); SDL_SetWindowPosition(s_window, s_fsX, s_fsY); }
+    }
+}
+/* Exclusive fullscreen (Display: Exclusive): SDL's fullscreen mode at the desktop's own
+ * resolution and refresh (the game's picture is scaled into it as into a window). The display
+ * belongs to the game: Alt+Tab minimises it, and overlays and screenshot tools may not see it.
+ * Offered for players who want it (some variable refresh setups); borderless is the default. */
+static bool s_exclusive;
+static bool SetExclusiveFullscreen(bool on)
+{
+    if (!s_window) return false;
+    if (!on) {
+        if (s_exclusive) SDL_SetWindowFullscreen(s_window, 0);
+        s_exclusive = false;
+        return true;
+    }
+    int d = SDL_GetWindowDisplayIndex(s_window);
+    if (d < 0) d = 0;
+    SDL_DisplayMode dm;
+    if (SDL_GetDesktopDisplayMode(d, &dm) == 0) SDL_SetWindowDisplayMode(s_window, &dm);
+    if (SDL_SetWindowFullscreen(s_window, SDL_WINDOW_FULLSCREEN) != 0) {
+        fprintf(stderr, "[PC] exclusive fullscreen: %s (borderless instead)\n", SDL_GetError());
+        return false;
+    }
+    s_exclusive = true;
+    fprintf(stderr, "[PC] exclusive fullscreen %dx%d %d Hz\n", dm.w, dm.h, dm.refresh_rate);
+    return true;
+}
+static bool IsFullscreen() { return s_fsPad != 0 || s_exclusive; }
 void WindowContent(int &x, int &y, int &w, int &h) { ContentRect(x, y, w, h); }
 int WindowWidth() { int x, y, w, h; ContentRect(x, y, w, h); return w; }
 int WindowHeight() { int x, y, w, h; ContentRect(x, y, w, h); return h; }
@@ -129,7 +191,9 @@ bool EnsureWindow()
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
-    if (S().fullscreen) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+    /* fullscreen from the start: made borderless and fixed-size, as Concrete Jungle does (a
+     * resizable window made borderless later keeps a one-pixel white frame line at the top) */
+    if (S().fullscreen) { flags |= SDL_WINDOW_BORDERLESS; flags &= ~(Uint32)SDL_WINDOW_RESIZABLE; }
     s_window = SDL_CreateWindow("Aliens versus Predator: Extinction", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                 s_startW, s_startH, flags);
     if (!s_window || !(s_gl = SDL_GL_CreateContext(s_window))) {
@@ -138,6 +202,7 @@ bool EnsureWindow()
         return false;
     }
     SDL_GL_MakeCurrent(s_window, s_gl);
+    if (S().fullscreen && !(S().exclusive && SetExclusiveFullscreen(true))) SetBorderlessFullscreen(true);
     if (!gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress)) {
         fprintf(stderr, "[PC] OpenGL 3.3 functions could not be loaded\n");
         failed = true;
@@ -177,7 +242,7 @@ void ApplyRenderSize(int w, int h)
     s_winW = w; s_winH = h;
     S().renderW = w; S().renderH = h;
     MakeFramebuffer();
-    if (!(SDL_GetWindowFlags(s_window) & SDL_WINDOW_FULLSCREEN_DESKTOP)) {
+    if (!IsFullscreen()) {
         SDL_DisplayMode dm; dm.w = dm.h = 0;
         SDL_GetDesktopDisplayMode(0, &dm);
         if (dm.w >= w && dm.h > h) { SDL_SetWindowSize(s_window, w, h); SDL_SetWindowPosition(s_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED); }
@@ -185,13 +250,20 @@ void ApplyRenderSize(int w, int h)
     }
     fprintf(stderr, "[PC] render resolution %dx%d\n", w, h);
 }
-void ApplyFullscreen(bool on)
+void ApplyDisplay(int mode)
 {
     if (!s_window) return;
-    S().fullscreen = on;
-    SDL_SetWindowFullscreen(s_window, on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-    if (!on) ApplyRenderSize(s_winW, s_winH);                /* size the window to the picture */
+    if (mode != 2) SetExclusiveFullscreen(false);
+    if (mode != 1 && s_fsPad) SetBorderlessFullscreen(false);
+    S().fullscreen = mode != 0;
+    if (mode) S().exclusive = mode == 2;                    /* (the window keeps the kind F11 goes back to) */
+    if (mode == 2 && !SetExclusiveFullscreen(true)) { S().exclusive = false; mode = 1; }
+    if (mode == 1) SetBorderlessFullscreen(true);
+    if (mode == 0) ApplyRenderSize(s_winW, s_winH);          /* size the window to the picture */
+    fprintf(stderr, "[PC] display: %s\n", mode == 0 ? "window" : mode == 1 ? "borderless fullscreen" : "exclusive fullscreen");
 }
+void ApplyFullscreen(bool on) { ApplyDisplay(on ? (S().exclusive ? 2 : 1) : 0); }
+void ToggleFullscreen() { ApplyFullscreen(!IsFullscreen()); }
 int DrawableW() { return s_outW; }
 int DrawableH() { return s_outH; }
 
@@ -1410,6 +1482,7 @@ static void ClearSideBands()
 }
 bool MovieActive();                                             /* pc_movie.cpp */
 bool MovieFrame(std::vector<uint8_t> &rgba, int &w, int &h, uint32_t &serial);
+bool MovieFramePending();
 
 /* A movie's newest frame, letterboxed into the window's drawable (x0..x1,
  * y0..y1 top-down) in place of the game's frame: uploaded to a texture and
@@ -1472,14 +1545,14 @@ static void ShowFrame()
     /* game coordinates (x from -WideOffset) -> drawable pixels */
     auto toX = [&](float gx) { return x0 + (gx + WideOffset()) * (x1 - x0) / (kBackW + 2 * WideOffset()); };
     auto toY = [&](float gy) { return y0 + gy * (y1 - y0) / kBackH; };
-    if (!OverlayOpen() && CommandWheelCursor(mx, my, box, hover)) {     /* Alt: the order wheel, clickable */
+    if (CommandWheelCursor(mx, my, box, hover)) {     /* Alt: the order wheel, clickable */
         if (KeyPrompts()) {                                 /* the stance D-pad's arms (centre 133, 304) get their keys */
             const float arm[4][2] = {{toX(133), toY(289)}, {toX(133), toY(319)}, {toX(118), toY(304)}, {toX(148), toY(304)}};
             StanceKeysDraw(arm, (float)(y1 - y0) / kBackH);
         }
         float wb[4] = {toX(box[0]), toY(box[1]), toX(box[2]), toY(box[3])};
         CursorDraw(toX(mx), toY(my), hover ? wb : nullptr);
-    } else if (!OverlayOpen() && MiniMapPointer(mx, my)) {
+    } else if (MiniMapPointer(mx, my)) {
         CursorDraw(toX(mx), toY(my));
     }
     /* A picture that fills the whole 4:3 screen (the title) gets black sides on a
@@ -1497,15 +1570,30 @@ static void ShowFrame()
     }
     {
         float b0, b1, b2, b3;
-        if (!OverlayOpen() && SelectBox(b0, b1, b2, b3))   /* the drag box (pc_select.cpp) */
+        if (SelectBox(b0, b1, b2, b3))   /* the drag box (pc_select.cpp) */
             SelectBoxDraw(toX(b0), toY(b1), toX(b2), toY(b3));
+    }
+    {
+        float cx, yt, yb;
+        bool up, down;
+        if (KeysScrollMarks(cx, yt, yb, up, down))          /* Key Bindings: more rows above or below */
+            ScrollMarksDraw(toX(cx), toY(yt), toY(yb), (y1 - y0) * 9.0f / kBackH, up, down);
+        std::vector<std::string> mt;
+        float mx2, my2;
+        if (KeysMouseText(mt, mx2, my2))                    /* its Mouse Controls text, over the Swap Buttons row */
+            MouseTextDraw(mt, toX(mx2 + 6), toY(my2), toY(my2 + 26) - toY(my2), toX(mx2 + 6 + 147) - toX(mx2 + 6));
+        float hx, hy;
+        if (KeysScrollHint(hx, hy)) {                       /* its legend's Scroll: the icon the hint has none of */
+            /* its key cap: the hint's place plus its offset across (Back +40, Scroll +104) and
+             * the cap's place in a hint (13 across, 22 down, 15 by 13: measured off Back's Esc) */
+            ScrollIconDraw(toX(hx + 117.0f), toY(hy + 22.3f), toX(hx + 131.7f), toY(hy + 35.0f));
+        }
     }
     if (const int page = KeyPrompts() ? ControlsPageShown() : 0) {   /* a controls page: its keyboard and mouse, in the room its labels leave */
         const float ox = WideMenus() ? (float)WideOffset() : 0;      /* (spread across a wide screen with the menus) */
         ControlsArtDraw(toX(212 - ox), toY(140), toX(410 + ox), toY(300), ox > 40);
     }
-    OverlayDraw();
-    if (getenv("AVPE_PC_WINSHOT") && (OverlayOpen() || getenv("AVPE_PC_WINSHOTALL"))) {          /* the window with the overlay, every N frames */
+    if (getenv("AVPE_PC_WINSHOT") && getenv("AVPE_PC_WINSHOTALL")) {          /* the window with the overlay, every N frames */
         static uint32_t n;
         if (++n % atoi(getenv("AVPE_PC_WINSHOT")) == 0) {
             std::vector<uint8_t> px(s_outW * s_outH * 3);
@@ -1533,11 +1621,6 @@ void PumpEvents()
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
         if (ev.type == SDL_QUIT) { fprintf(stderr, "[PC] window closed\n"); exit(0); }
-        if (ev.type == SDL_KEYDOWN && !ev.key.repeat &&
-            (ev.key.keysym.sym == SDLK_F11 || (ev.key.keysym.sym == SDLK_RETURN && (ev.key.keysym.mod & KMOD_ALT)))) {
-            ApplyFullscreen(!(SDL_GetWindowFlags(s_window) & SDL_WINDOW_FULLSCREEN_DESKTOP));
-            continue;                                   /* not a game key */
-        }
         HandleEvent(&ev);
     }
 }
@@ -1547,10 +1630,8 @@ uint32_t PresentCount() { return s_presents; }
 bool MoviePresentHere() { return s_window && s_gl && SDL_GL_GetCurrentContext() == s_gl; }
 void MoviePresent()
 {
-    static uint32_t last;
-    const uint32_t now = SDL_GetTicks();
     PumpEvents();
-    if (now - last >= 8) { last = now; ShowFrame(); }
+    if (MovieFramePending()) ShowFrame();             /* each picture once, as soon as it is due */
 }
 
 /* Called by the input layer when the game polls input without having

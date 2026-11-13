@@ -27,6 +27,10 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <shellapi.h>
+#else
+#include <spawn.h>
+#include <sys/stat.h>
+extern char **environ;
 #endif
 
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -217,7 +221,7 @@ const int kFps[] = {30, 60, 120, 144, 240};
 void InitRows(State &st, int dw, int dh)
 {
     Ini &ini = st.ini;
-    bool full = ini.Get("AVPE_PC_FULLSCREEN", "1") == "1";
+    bool full = ini.Get("AVPE_PC_FULLSCREEN", "1") == "1", excl = ini.Get("AVPE_PC_EXCLUSIVE", "0") == "1";
     std::string cur = full ? ini.Get("AVPE_PC_RES") : ini.Get("AVPE_PC_SIZE");
     Row res{"Resolution"};
     st.resValues.push_back("");
@@ -242,7 +246,7 @@ void InitRows(State &st, int dw, int dh)
         if (cur == st.resValues.back()) res.cur = (int)st.resValues.size() - 1;
     }
     st.rows.push_back(res);
-    st.rows.push_back(Row{"Display", {"Window", "Fullscreen"}, full ? 1 : 0});
+    st.rows.push_back(Row{"Display", {"Window", "Borderless", "Exclusive"}, !full ? 0 : excl ? 2 : 1});
     bool wide = ini.Get("AVPE_PC_WIDE", "1") != "0", edges = ini.Get("AVPE_PC_WIDEHUD", "1") != "0";
     st.rows.push_back(Row{"Widescreen", {"HUD at the edges", "HUD centred", "Original 4:3"}, !wide ? 2 : edges ? 0 : 1});
     Row fps{"Frame cap"};
@@ -261,9 +265,10 @@ void InitRows(State &st, int dw, int dh)
 void SaveRows(State &st)
 {
     Ini &ini = st.ini;
-    bool full = st.rows[1].cur == 1;
+    bool full = st.rows[1].cur != 0;
     std::string res = st.resValues[st.rows[0].cur];
     ini.Set("AVPE_PC_FULLSCREEN", full ? "1" : "0");
+    ini.Set("AVPE_PC_EXCLUSIVE", st.rows[1].cur == 2 ? "1" : "0");
     ini.Set("AVPE_PC_RES", full ? res : "");
     ini.Set("AVPE_PC_SIZE", full ? "" : res);
     ini.Set("AVPE_PC_WIDE", st.rows[2].cur == 2 ? "0" : "1");
@@ -273,7 +278,7 @@ void SaveRows(State &st)
     ini.Set("AVPE_RECORD", st.record ? "1" : "0");
     ini.Save();
     /* the game reads the environment first (main_*.c loads avpe.ini into it) */
-    const char *keys[] = {"AVPE_PC_FULLSCREEN", "AVPE_PC_RES", "AVPE_PC_SIZE", "AVPE_PC_WIDE", "AVPE_PC_WIDEHUD",
+    const char *keys[] = {"AVPE_PC_FULLSCREEN", "AVPE_PC_EXCLUSIVE", "AVPE_PC_RES", "AVPE_PC_SIZE", "AVPE_PC_WIDE", "AVPE_PC_WIDEHUD",
                           "AVPE_PC_FPS", "AVPE_MOVIES", "AVPE_RECORD"};
     for (const char *k : keys) {
         std::string v = ini.Get(k);
@@ -391,27 +396,171 @@ void Draw(Canvas &cv, const State &st, const std::vector<uint8_t> &bg)
         Text(cv, FBody, 13.5f, l.x, l.y + 15, links[i], Hex(st.hover == WLinkSettings + i ? 0xc4f4fb : 0x7fe3f2), 0, 0, true);
     }
     Text(cv, FBody, 12.5f, 1120 - 24, 700 - 18, st.build.c_str(), Hex(0x8fa7ae), 2);
+    Text(cv, FBody, 12.5f, 24, 700 - 18, "To update: drop the new download's folder on this window.", Hex(0x8fa7ae));
     if (st.controls) {
-        static const char *keys[] = {
+        /* the keys as avpe.ini has them now (Options > Key Bindings writes AVPE_KEY_<ACTION> there) */
+        auto key = [&](const char *action, const char *def) {
+            std::string v = st.ini.Get((std::string("AVPE_KEY_") + action).c_str(), def);
+            if (v.empty()) v = def;
+            if (v == "Return") v = "Enter";
+            if (!v.compare(0, 7, "Keypad ")) v = "Num " + v.substr(7);
+            return v;
+        };
+        const std::string up = key("SCROLL_UP", "W"), left = key("SCROLL_LEFT", "A"), down = key("SCROLL_DOWN", "S"), right = key("SCROLL_RIGHT", "D");
+        const std::string scroll = (up + left + down + right == "WASD") ? std::string("WASD") : up + " " + left + " " + down + " " + right;
+        const std::string lines[] = {
             "IN A MISSION",
-            "Left click: select (hold: circle, drag: box)", "Shift + left click: add to the selection",
-            "Right click: move, attack, pick up, trophy, repair, heal", "Shift + right click: attack-move",
-            "Alt + right click: waypoint", "Wheel: zoom      Middle drag: turn and tilt",
-            "WASD, arrows, screen edge: scroll      Minimap: click to jump",
-            "Q: special ability; opens the Uplink and the Shrine", "E: second ability",
-            "Z X C V: stance      T F G: patrol, follow, gather", "Ctrl + 1-4: make a group (+ Shift: add)   1-4: select it",
-            "1-4 twice: go to the group      Ctrl + A: select all on screen",
-            "Space: latest event      H: your base      R: camera presets",
-            "F5 / F9: quicksave / quickload      F10: settings      Esc: pause",
-            "", "MENUS: mouse, or arrows with Enter and Esc. A controller works too."};
-        Box(cv, 560, 120, 520, 470, 14, Hex(0x06080b, 0.94f), Hex(0x0c141c, 0.94f), 1.5f, Hex(0x2f8fa6));
+            "Your keys now; change them in Options > Controls.",
+            "Left click: select (hold: circle, drag: box)      Shift + left click: add",
+            "Right click: move, attack, pick up, trophy, repair, heal",
+            "Shift + right click: attack-move      Alt + right click: waypoint",
+            "Wheel: zoom      Middle drag: turn and tilt",
+            scroll + ", arrows, screen edge: scroll      Minimap: click to jump",
+            key("ABILITY", "Q") + ": special ability; opens the Uplink and the Shrine",
+            key("ABILITY2", "E") + ": second ability",
+            key("AGGRESSIVE", "Z") + " " + key("DEFENSIVE", "X") + " " + key("STAND", "C") + " " + key("NOATTACK", "V") + ": stance      " +
+                key("PATROL", "T") + " " + key("FOLLOW", "F") + " " + key("GATHER", "G") + ": patrol, follow, gather",
+            "Stance keys work on their own, no Alt (Alt + Z opens NVIDIA's overlay).",
+            "Ctrl + group key: make a group (+ Shift: add); the key alone selects it, twice goes to it",
+            "Group keys: " + key("GROUP1", "1") + " " + key("GROUP2", "2") + " " + key("GROUP3", "3") + " " + key("GROUP4", "4") +
+                "      Ctrl + A: select all on screen",
+            key("EVENT", "Space") + ": latest event      " + key("BASE", "H") + ": your base      " + key("CAMERA", "R") + ": camera presets",
+            key("QUICKSAVE", "F5") + " / " + key("QUICKLOAD", "F9") + ": quicksave / quickload      Esc: pause menu",
+            "",
+            "MENUS",
+            "Mouse, or arrows with Enter and Esc. A controller works too.",
+            "Settings: Options > PC Settings. F11 or Alt + Enter: window or fullscreen.",
+        };
+        Box(cv, 560, 120, 520, 500, 14, Hex(0x06080b, 0.94f), Hex(0x0c141c, 0.94f), 1.5f, Hex(0x2f8fa6));
         float y = 152;
-        for (const char *k : keys) {
-            bool head = k == keys[0] || !strncmp(k, "MENUS", 5);
-            Text(cv, head ? FCond : FBody, head ? 17.f : 13.5f, 584, y, k, Hex(head ? 0x7fe3f2 : 0xdbeef4), 0, head ? 1.5f : 0);
-            y += k[0] ? 26 : 14;
+        for (const std::string &k : lines) {
+            const bool head = k == "IN A MISSION" || k == "MENUS", note = !k.compare(0, 10, "Your keys ") || !k.compare(0, 11, "Stance keys");
+            float sz = head ? 17.f : note ? 12.5f : 13.5f;
+            while (sz > 10 && TextW(head ? FCond : FBody, sz, k.c_str(), head ? 1.5f : 0) > 480) sz -= 0.25f;   /* inside the box */
+            Text(cv, head ? FCond : FBody, sz, 584, y, k.c_str(), Hex(head ? 0x7fe3f2 : note ? 0x8fa7ae : 0xdbeef4), 0, head ? 1.5f : 0);
+            y += k.empty() ? 12 : note ? 22 : 25;
         }
     }
+}
+
+/* ---- updates: a newer package's folder (or its zip) dropped on the launcher ----
+ * The package this game was installed from is the folder above the game's (Install.bat,
+ * installer/ and the private Python the installer set up). A drop is checked (a folder
+ * with Install.bat and installer/install.py, or one a level in), the two versions are
+ * shown and, once the player says yes, the installer runs in its own window:
+ * install.py --update-from copies the new files over (game files, tools, saves and
+ * settings stay) and rebuilds from source. The launcher closes so the game can be
+ * replaced; the installer opens it again when it is done. No program is handed
+ * around: each player's PC builds its own. Tests: AVPE_UPDATE_ROOT (the package),
+ * AVPE_UPDATE_PY (the Python), AVPE_LAUNCHER_DROP (a drop), AVPE_LAUNCHER_DROP_YES. */
+bool IsFile(const std::string &p) { FILE *f = fopen(p.c_str(), "rb"); if (f) fclose(f); return f != nullptr; }
+std::string FirstLine(const std::string &p)
+{
+    char b[256] = "";
+    if (FILE *f = fopen(p.c_str(), "r")) { if (!fgets(b, sizeof b, f)) b[0] = 0; fclose(f); }
+    std::string s = b;
+    while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back();
+    return s;
+}
+const char kSep =
+#ifdef _WIN32
+    '\\';
+#else
+    '/';
+#endif
+std::string Join(std::string a, const std::string &b) { if (!a.empty() && a.back() != '/' && a.back() != '\\') a += kSep; return a + b; }
+bool IsPackage(const std::string &d) { return IsFile(Join(d, "Install.bat")) && IsFile(Join(Join(d, "installer"), "install.py")); }
+std::string PackageRoot()
+{
+    if (const char *e = getenv("AVPE_UPDATE_ROOT")) return e;
+    char *b = SDL_GetBasePath();                            /* the game's folder, with its separator */
+    std::string g = b ? b : "";
+    SDL_free(b);
+    while (!g.empty() && (g.back() == '/' || g.back() == '\\')) g.pop_back();
+    const size_t k = g.find_last_of("/\\");
+    return k == std::string::npos ? std::string() : g.substr(0, k);
+}
+std::string Python(const std::string &root)
+{
+    if (const char *e = getenv("AVPE_UPDATE_PY")) return e;
+    return Join(Join(Join(Join(root, "installer"), "python"), "tools"), "python.exe");
+}
+bool AskYes(SDL_Window *w, const std::string &title, const std::string &msg, const char *yes)
+{
+    if (getenv("AVPE_LAUNCHER_DROP_YES")) return true;
+    const SDL_MessageBoxButtonData b[2] = {{SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Cancel"},
+                                           {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, yes}};
+    const SDL_MessageBoxData d = {SDL_MESSAGEBOX_INFORMATION, w, title.c_str(), msg.c_str(), 2, b, nullptr};
+    int hit = 0;
+    return SDL_ShowMessageBox(&d, &hit) == 0 && hit == 1;
+}
+void Tell(SDL_Window *w, const std::string &msg)
+{
+    fprintf(stderr, "[LAUNCHER] %s\n", msg.c_str());
+    if (!getenv("AVPE_LAUNCHER_DROP_YES")) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "AvP: Extinction update", msg.c_str(), w);
+}
+/* true: the installer is running the update (the launcher closes) */
+bool StartUpdate(SDL_Window *w, std::string drop)
+{
+    while (drop.size() > 1 && (drop.back() == '/' || drop.back() == '\\')) drop.pop_back();
+    const std::string root = PackageRoot(), py = Python(root);
+    fprintf(stderr, "[LAUNCHER] dropped: %s\n", drop.c_str());
+    if (root.empty() || !IsPackage(root) || !IsFile(py)) {
+        Tell(w, "This copy of the game was not set up by Install.bat, so it cannot update itself.\n"
+                "Unzip the new download and run its Install.bat instead.");
+        return false;
+    }
+    std::string pkg, low = drop;
+    for (char &c : low) c = (char)tolower((unsigned char)c);
+    const bool zip = low.size() > 4 && low.compare(low.size() - 4, 4, ".zip") == 0 && IsFile(drop);
+    if (!zip) {
+        if (IsPackage(drop)) pkg = drop;
+        else {                                              /* one level in: an unzipped download's own folder */
+            for (const char *in : {"AvPE-PC", "AvP-Extinction-PC", "AVP-Extinction-PC"})
+                if (IsPackage(Join(drop, in))) { pkg = Join(drop, in); break; }
+        }
+        if (pkg.empty()) {
+            Tell(w, "That is not an AvP: Extinction PC update.\n\nDrop the folder you unzipped the new download into "
+                    "(the one with Install.bat in it), or the download's zip.");
+            return false;
+        }
+    }
+    const std::string have = FirstLine(Join(root, "VERSION.txt")), got = zip ? std::string("(in the zip)") : FirstLine(Join(pkg, "VERSION.txt"));
+    std::string msg = "Installed:  " + (have.empty() ? std::string("(unknown)") : have) + "\nUpdate:      " +
+                      (got.empty() ? std::string("(unknown)") : got) +
+                      "\n\nThe launcher closes and the game is rebuilt from the update's source (a few minutes, no downloads). "
+                      "Your game files, saves and settings stay. The launcher opens again when it is done.";
+    if (!zip && !have.empty() && have == got) msg = "This build is already installed (" + have + ").\n\nRebuild it anyway?";
+    if (!AskYes(w, "Update AvP: Extinction PC?", msg, "Update")) return false;
+    const std::string script = Join(Join(root, "installer"), "install.py"), from = zip ? drop : pkg;
+#ifdef _WIN32
+    auto wide = [](const std::string &u) {
+        std::wstring r(MultiByteToWideChar(CP_UTF8, 0, u.c_str(), -1, nullptr, 0), L'\0');
+        MultiByteToWideChar(CP_UTF8, 0, u.c_str(), -1, &r[0], (int)r.size());
+        if (!r.empty()) r.pop_back();
+        return r;
+    };
+    std::wstring cmd = L"\"" + wide(py) + L"\" -I \"" + wide(script) + L"\" --update-from \"" + wide(from) + L"\"";
+    std::wstring dir = wide(root);
+    STARTUPINFOW si = {};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessW(nullptr, &cmd[0], nullptr, nullptr, FALSE, CREATE_NEW_CONSOLE, nullptr, dir.c_str(), &si, &pi)) {
+        Tell(w, "The installer could not be started. Run the new download's Install.bat instead.");
+        return false;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+#else
+    const char *argv[] = {py.c_str(), "-I", script.c_str(), "--update-from", from.c_str(), nullptr};
+    pid_t pid;
+    if (posix_spawn(&pid, py.c_str(), nullptr, nullptr, (char *const *)argv, environ) != 0) {
+        Tell(w, "The installer could not be started.");
+        return false;
+    }
+#endif
+    fprintf(stderr, "[LAUNCHER] update started from %s\n", from.c_str());
+    return true;
 }
 
 std::vector<uint8_t> LoadBackground(int w, int h)
@@ -493,15 +642,30 @@ extern "C" int avpe_launcher_run(const char *build)
     std::vector<uint8_t> bg = LoadBackground(pw, ph);
     SDL_Texture *tex = SDL_CreateTexture(rd, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, pw, ph);
     const char *shot = getenv("AVPE_LAUNCHER_SHOT");
+    if (shot && getenv("AVPE_LAUNCHER_SHOT_CONTROLS")) st.controls = true;   /* (tests: the controls panel open) */
     int result = 0;
     bool dirty = true, done = false;
     float sx = 1120.f / ww;                       /* window points to layout units */
     SDL_Cursor *hand = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_HAND), *arrow = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_ARROW);
+    SDL_EventState(SDL_DROPFILE, SDL_ENABLE);                /* (an update dropped on the window) */
+    if (const char *d = getenv("AVPE_LAUNCHER_DROP")) {     /* tests: as if dropped */
+        SDL_Event de = {};
+        de.type = SDL_DROPFILE;
+        de.drop.file = SDL_strdup(d);
+        SDL_PushEvent(&de);
+    }
     while (!done) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             int act = -2;
             if (e.type == SDL_QUIT) { done = true; break; }
+            if (e.type == SDL_DROPFILE) {
+                const std::string f = e.drop.file ? e.drop.file : "";
+                SDL_free(e.drop.file);
+                if (!f.empty() && StartUpdate(win, f)) { result = 0; done = true; break; }
+                dirty = true;
+                continue;
+            }
             if (e.type == SDL_MOUSEMOTION) {
                 int h = HitTest(st, e.motion.x * sx, e.motion.y * sx);
                 if (h != st.hover) { st.hover = h; dirty = true; }

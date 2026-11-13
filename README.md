@@ -29,9 +29,17 @@ place of their translated versions.
 
 ## Status
 
-The 24 functions not yet decompiled are kept in their translated form. Work in progress
-replaces the Xbox SDK libraries (C runtime, DirectSound, Direct3D, the WMA decoder) with native
-code in the same verified way.
+- The 24 game functions not yet decompiled are kept in their translated form.
+- `src/rt_crt.cpp` and `src/rt_xapi.cpp` replace 74 functions of the Xbox SDK libraries (file
+  and save-game calls, the C runtime's maths, `sprintf` and its formatting engine, the wrappers
+  around the memory allocator), verified the same way. Two more, the allocator's allocate and
+  free, are written and pass every replay check but are switched off (`pending_`) until every
+  one of their paths has been checked.
+- Still translated: Direct3D and DirectSound bookkeeping, the WMA decoder, the rest of the
+  allocator, threads and start-up. That is the current work.
+- `verified_paths.json` records which basic blocks of each function its checks ran. About 40%
+  of game functions are verified on every path; the rest on the paths recorded play and probes
+  reach.
 
 ## Licence
 

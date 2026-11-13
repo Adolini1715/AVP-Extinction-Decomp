@@ -12,7 +12,7 @@
  * tutorials, the "Press A to skip" line and every other text that names a
  * button follow. Nothing in guest memory is touched.
  *
- * Styles (F10 > Button prompts, AVPE_PC_PROMPTS): keyboard and mouse (the
+ * Styles (Options > PC Settings > Prompts, AVPE_PC_PROMPTS): keyboard and mouse (the
  * scrolling messages also get the key names: pc_input.cpp), automatic (by
  * the connected controller's type), the original Xbox art, a modern Xbox
  * pad (Black and White are the bumpers there), PlayStation and Switch.
@@ -293,16 +293,17 @@ static void BackButton(Canvas &cv, const Cell &c, int kind)
 }
 
 /* the WASD cluster, small: the camera keys (the left stick's job) */
-static void Wasd(Canvas &cv, const Cell &c)
+static void Wasd(Canvas &cv, const Cell &c, const char *const *keys = nullptr)
 {
     float k = std::min(c.w() / 3.2f, c.hgt() / 2.3f), cx = c.cx(), cy = c.cy();
-    const char *l[4] = {"W", "A", "S", "D"};
+    static const char *const kWasd[4] = {"W", "A", "S", "D"};
+    const char *const *l = keys ? keys : kWasd;
     const float ox[4] = {0, -1.05f, 0, 1.05f}, oy[4] = {-0.55f, 0.55f, 0.55f, 0.55f};
     for (int i = 0; i < 4; i++) {
         Cell kc{cx + ox[i] * k - k * 0.5f, cy + oy[i] * k - k * 0.5f, cx + ox[i] * k + k * 0.5f, cy + oy[i] * k + k * 0.5f};
         cv.Shape(kc.x0, kc.y0, kc.x1, kc.y1, Hex(0x505050), [&](float x, float y) { return SdBox(x, y, kc.cx(), kc.cy() + 1, k * 0.47f, k * 0.47f, 2); });
         cv.Shape(kc.x0, kc.y0, kc.x1, kc.y1, Hex(0xE6E6E6), [&](float x, float y) { return SdBox(x, y, kc.cx(), kc.cy() - 0.5f, k * 0.44f, k * 0.42f, 2); });
-        Text(cv, l[i], kc.cx(), kc.cy() - 0.5f, k * 0.5f, Hex(0x202020));
+        Text(cv, l[i], kc.cx(), kc.cy() - 0.5f, k * 0.5f, Hex(0x202020), k * 0.9f);
     }
 }
 
@@ -404,6 +405,53 @@ static void KeyIconOr(Canvas &cv, const Cell &c, int icon, const char *label)
     }
 }
 
+/* the sheet's icon for a key, or -1 (a key without one is drawn as a plain cap) */
+static int IconForDik(int dik)
+{
+    switch (dik) {
+    case 0x39: return KI_SPACE;
+    case 0x2A: case 0x36: return KI_SHIFT;
+    case 0x1D: case 0x9D: return KI_CTRL;
+    case 0x38: case 0xB8: return KI_ALT;
+    case 0x1C: return KI_ENTER;
+    case 0x01: return KI_ESC;
+    case 0x0F: return KI_TAB;
+    case 0x23: return KI_H;
+    case 0x10: return KI_Q;
+    case 0x2C: return KI_Z;
+    case 0x2D: return KI_X;
+    case 0x2E: return KI_C;
+    case 0x2F: return KI_V;
+    case 0x12: return KI_E;
+    case 0x13: return KI_R;
+    case 0x21: return KI_F;
+    case 0x0E: return KI_BACKSPACE;
+    case 0x44: return KI_F10;
+    }
+    return -1;
+}
+
+/* the key an action is bound to now (Options > Key Bindings) */
+static void BoundKey(Canvas &cv, const Cell &c, int action)
+{
+    const int dik = KeyActionKey(action), icon = IconForDik(dik);
+    if (icon >= 0) KeyIconOr(cv, c, icon, KeyCapShort(dik));
+    else Key(cv, c, KeyCapShort(dik));
+}
+
+/* the camera keys: the sheet's WASD, or the four keys now bound */
+static void BoundScroll(Canvas &cv, const Cell &c)
+{
+    if (KeyScrollDefault()) { KeyIconOr(cv, c, KI_WASD, ""); return; }
+    char l[4][8];
+    const char *p[4];
+    for (int i = 0; i < 4; i++) {
+        snprintf(l[i], sizeof l[i], "%s", KeyCapShort(KeyActionKey(KA_SCROLL_UP + i)));
+        p[i] = l[i];
+    }
+    Wasd(cv, c, p);
+}
+
 /* The pages with button art, by their decoded contents (FNV-1a 64 of the
  * RGBA), and their cells in 1/16 texel. The font page's cells are the
  * glyph records of the main font; the menus' legend texture
@@ -445,9 +493,18 @@ static bool DrawGlyph(Canvas *cv, int style, uint8_t code, const Cell &c, bool m
     if (menu && style == PromptKeys) {                 /* the menus' Select / Back legend: Enter and Esc */
         switch (code) {
         case 0xAC: if (cv) KeyIconOr(*cv, c, KI_ENTER, "ENTER"); return true;
-        case 0xAA: if (cv) KeyIconOr(*cv, c, KI_ESC, "ESC"); return true;
+        case 0xAA:                                      /* Back; on the Uplink and the Shrine it is Clear and Esc exits */
+            if (cv) {
+                if (OrderingMenuUp()) KeyIconOr(*cv, c, KI_BACKSPACE, "BKS");
+                else KeyIconOr(*cv, c, KI_ESC, "ESC");
+            }
+            return true;
         case 0xA9: if (cv) KeyIconOr(*cv, c, KI_X, "X"); return true;
         case 0xAB: if (cv) Key(*cv, c, "Y"); return true;
+        case 0xAD:                                      /* Black: the Uplink's / Shrine's Exit, which Esc does */
+            if (!OrderingMenuUp()) break;
+            if (cv) KeyIconOr(*cv, c, KI_ESC, "ESC");
+            return true;
         }
     }
     switch (style) {
@@ -501,17 +558,17 @@ static bool DrawGlyph(Canvas *cv, int style, uint8_t code, const Cell &c, bool m
         switch (code) {
         case 0xAC: if (cv) KeyIconOr(*cv, c, KI_MOUSE_L, ""); return true;
         case 0xAA: if (cv) KeyIconOr(*cv, c, KI_MOUSE_R, ""); return true;
-        case 0xA9: if (cv) KeyIconOr(*cv, c, KI_H, "H"); return true;
-        case 0xAB: if (cv) KeyIconOr(*cv, c, KI_SPACE, "SPC"); return true;
-        case 0xAD: if (cv) KeyIconOr(*cv, c, KI_Q, "Q"); return true;
+        case 0xA9: if (cv) BoundKey(*cv, c, KA_BASE); return true;
+        case 0xAB: if (cv) BoundKey(*cv, c, KA_EVENT); return true;
+        case 0xAD: if (cv) BoundKey(*cv, c, KA_ABILITY); return true;
         case 0xAE: if (cv) KeyIconOr(*cv, c, KI_ALT, "ALT"); return true;
         case 0xAF: if (cv) KeyIconOr(*cv, c, KI_SHIFT, "SHF"); return true;
         case 0xB0: if (cv) KeyIconOr(*cv, c, KI_CTRL, "CTL"); return true;
-        case 0xB1: if (cv) KeyIconOr(*cv, c, KI_Z, "Z"); return true;
-        case 0xB2: if (cv) KeyIconOr(*cv, c, KI_C, "C"); return true;
-        case 0xB3: if (cv) KeyIconOr(*cv, c, KI_V, "V"); return true;
-        case 0xB4: if (cv) KeyIconOr(*cv, c, KI_X, "X"); return true;
-        case '{': if (cv) KeyIconOr(*cv, c, KI_WASD, ""); return true;
+        case 0xB1: if (cv) BoundKey(*cv, c, KA_AGGRESSIVE); return true;
+        case 0xB2: if (cv) BoundKey(*cv, c, KA_STAND); return true;
+        case 0xB3: if (cv) BoundKey(*cv, c, KA_NOATTACK); return true;
+        case 0xB4: if (cv) BoundKey(*cv, c, KA_DEFENSIVE); return true;
+        case '{': if (cv) BoundScroll(*cv, c); return true;
         case '}': if (cv) KeyIconOr(*cv, c, KI_MOUSE_MOVE, ""); return true;
         case 0x88: if (cv) KeyIconOr(*cv, c, KI_ESC, "ESC"); return true;
         case 0x99: if (cv) KeyIconOr(*cv, c, KI_TAB, "TAB"); return true;
@@ -538,6 +595,8 @@ uint32_t PromptArtGeneration(bool menuPage)
 {
     uint32_t g = (uint32_t)PromptStyleEffective() + 1;
     if (menuPage && PromptStyleEffective() == PromptKeys && PlayContext()) g += 0x100;
+    if (menuPage && PromptStyleEffective() == PromptKeys && OrderingMenuUp()) g += 0x200;   /* Clear is Backspace there */
+    if (PromptStyleEffective() == PromptKeys) g += (KeyBindingsStamp() & 0xFFFFF) << 12;   /* the icons name the keys bound now */
     return g;
 }
 

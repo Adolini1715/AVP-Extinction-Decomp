@@ -162,7 +162,7 @@ void List()
  * centred title) stays. Objects come from GObject::Create (pc_settings_menu.cpp
  * reports each one); the fields and the bookkeeping are the HUD's. */
 std::map<uint32_t, uint32_t> s_menuItems;           /* object -> vtable when made */
-struct MenuApplied { uint32_t vt; int side, dx; float home; };
+struct MenuApplied { uint32_t vt; int side, dx; float home; int extra = 0, dy = 0, dyDone = 0; float homeY = 0; };
 std::map<uint32_t, MenuApplied> s_menuApplied;
 
 bool UnderMenu(uint32_t o)
@@ -216,8 +216,21 @@ void MenuAnchor()
                     goto apply;
                 }
             }
-            if (!strcmp(TelClassName(o), "GTimeLimitDisplayButton")) {   /* the mission timer: into the room the hints leave */
-                a = {m32(o), -1, 0, 0};                               /* (the pause column's eighth button, Controls, reaches down to it) */
+            if (!strcmp(TelClassName(o), "GTimeLimitDisplayButton")) {
+                /* The mission timer ("Target Time", "Current time: N minutes N
+                 * seconds") sat right of the Select / Back hints and, wider as
+                 * the time grows, ran under the button column (Quit) at 16:9
+                 * and more at 16:10. It goes above the hints, its left edge on
+                 * theirs (110 - 24 in the 640 layout), clear of the column at
+                 * any width and any time. */
+                const float tx0 = mf(o + 0x1C0);                      /* its own layout x: the text starts there */
+                a = {m32(o), -1, 0, 0};
+                if (ox > 0) {                                         /* 4:3 keeps Zono's place */
+                    a.extra = (int)std::lround(86.0f - mf(o + 0x1C0));
+                    a.dy = -48;
+                }
+                if (getenv("AVPE_PC_MENUWIDELOG"))
+                    fprintf(stderr, "[WIDEMENU] timer %08X at %.0f,%.0f -> %+d, %+d\n", o, tx0, mf(o + 0x1C4), a.extra - ox, a.dy);
                 goto apply;
             }
             float x0, x1;
@@ -242,7 +255,20 @@ void MenuAnchor()
     apply:
         if (a.side == 2 || !a.side) continue;
         if (a.dx && mf(o + 0x1C0) != a.home) a.dx = 0;               /* laid out again */
-        const int dx = a.side * ox - a.dx;
+        if (a.dyDone && mf(o + 0x1C4) != a.homeY) a.dyDone = 0;
+        if (a.dy && !a.dyDone) {                                      /* a vertical move (the timer), with its parts */
+            mf(o + 0x1D0) = mf(o + 0x1D0) + (float)a.dy;
+            mf(o + 0x1C4) = mf(o + 0x1C4) + (float)a.dy;
+            for (uint32_t c = m32(o + 8), n = 0; c && n < 32; c = m32(c + 0x10), n++) {
+                const char *cn = TelClassName(c);
+                if (!strstr(cn, "Item") && !strstr(cn, "Button") && !strstr(cn, "Text")) continue;
+                mf(c + 0x1D0) = mf(c + 0x1D0) + (float)a.dy;
+                mf(c + 0x1C4) = mf(c + 0x1C4) + (float)a.dy;
+            }
+            a.dyDone = 1;
+            a.homeY = mf(o + 0x1C4);
+        }
+        const int dx = a.side * ox + a.extra - a.dx;
         if (!dx) continue;
         mf(o + 0x1CC) = mf(o + 0x1CC) + (float)dx;
         mf(o + 0x1C0) = mf(o + 0x1C0) + (float)dx;

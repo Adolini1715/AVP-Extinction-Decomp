@@ -36,6 +36,8 @@ using namespace avpe;
 extern "C" uint32_t g_avpe_frames;
 
 namespace pc {
+bool MovieActive();                                     /* pc_movie.cpp */
+void MovieSkip();
 
 /* ---- DirectInput key codes for SDL scancodes ---------------------------- */
 static uint8_t s_dik[SDL_NUM_SCANCODES];
@@ -94,7 +96,7 @@ const char *DikName(int dik)
 
 /* ---- live state (from SDL events) and the per-frame samples the game reads */
 static uint8_t s_keyLive[256], s_keyCur[256], s_keyPrev[256];
-static uint8_t s_keyPhys[256], s_keyPhysPrev[256];          /* before the rebinding (pc_keys.cpp): the F10 screen, Ctrl+A */
+static uint8_t s_keyPhys[256], s_keyPhysPrev[256];          /* before the rebinding (pc_keys.cpp): the menus' key rows, Ctrl+A */
 static uint8_t s_btnLive, s_btnCur, s_btnPrev;              /* mouse buttons, bit n = button n */
 /* went down since the last sample: a press and release between two polls
  * (a quick click while the game polls slowly, as in the briefing's loop)
@@ -148,6 +150,13 @@ void HandleEvent(const void *p)
 {
     const SDL_Event &ev = *(const SDL_Event *)p;
     InitDik();
+    /* F11 or Alt+Enter: window or fullscreen (not a game key); here, so the scripted input does it too */
+    if (ev.type == SDL_KEYDOWN && !ev.key.repeat) {
+        const bool f11 = ev.key.keysym.scancode == SDL_SCANCODE_F11 || ev.key.keysym.sym == SDLK_F11;
+        const bool enter = ev.key.keysym.scancode == SDL_SCANCODE_RETURN || ev.key.keysym.sym == SDLK_RETURN;
+        const bool alt = (ev.key.keysym.mod & KMOD_ALT) || s_keyLive[0x38] || s_keyLive[0xB8];
+        if (f11 || (enter && alt)) { ToggleFullscreen(); return; }
+    }
     if (getenv("AVPE_PC_INPUTLOG") && (ev.type == SDL_MOUSEBUTTONDOWN || ev.type == SDL_KEYDOWN))
         fprintf(stderr, "[PC] event %s (frame %u)\n", ev.type == SDL_KEYDOWN ? "key" : "button", g_avpe_frames);
     switch (ev.type) {
@@ -172,6 +181,7 @@ void HandleEvent(const void *p)
         if (ev.type == SDL_MOUSEBUTTONDOWN) s_padLast = false;
         int b = ev.button.button == SDL_BUTTON_LEFT ? 0 : ev.button.button == SDL_BUTTON_RIGHT ? 1
               : ev.button.button == SDL_BUTTON_MIDDLE ? 2 : -1;
+        if (b >= 0 && b < 2 && S().swapMouse) b ^= 1;      /* Controls > Swap Buttons (left-handed) */
         if (b >= 0) {
             if (ev.type == SDL_MOUSEBUTTONDOWN) { s_btnLive |= 1u << b; s_btnHit |= 1u << b; }
             else s_btnLive &= ~(1u << b);
@@ -224,12 +234,39 @@ void HandleEvent(const void *p)
  * The game writes the pad's buttons into its texts as glyphs of its font
  * (0xA9 X, 0xAA B, 0xAB Y, 0xAC A, 0xAD Black, 0xAE right trigger, 0xAF
  * left trigger, 0xB0 White, 0xB1-0xB4 D-pad up / down / left / right, '{'
- * left stick, '}' right stick). With keyboard prompts (F10 > Button
- * prompts: Keyboard / mouse, or Automatic while the keyboard and mouse
+ * left stick, '}' right stick). With keyboard prompts (Options > PC Settings >
+ * Prompts: Keyboard / mouse, or Automatic while the keyboard and mouse
  * were used last), the on-screen messages (GScrollingTextManager::
  * Print, hooked below) show the PC keys instead. The decompiled sources
  * stay as Zono wrote them: the swap happens at that call, in this layer. The words are the ones the tutorials'
  * sentences need: "pull and hold [Alt], then press [X]" is a stance. */
+/* A stance key needs no Alt on the PC (Z X C V set it on their own), and Alt+Z is the NVIDIA
+ * overlay's own hotkey: "hold [Alt], then press [Z]" becomes "press [Z]" for the stance keys. */
+static void DropAltForStances(std::string &out, const std::string *words, int n)
+{
+    for (int k = 0; k < n; k++) {
+        const std::string &w = words[k];
+        for (size_t pos = out.find(w); pos != std::string::npos; pos = out.find(w, pos + 1)) {
+            const size_t from = pos > 48 ? pos - 48 : 0;
+            const size_t alt = out.rfind("[Alt]", pos);
+            if (alt == std::string::npos || alt < from) continue;
+            const std::string between = out.substr(alt + 5, pos - (alt + 5));
+            if (between.find('.') != std::string::npos || between.find('[') != std::string::npos) continue;   /* (another key or sentence between) */
+            size_t s = std::string::npos;
+            for (const char *h : {"holding ", "Holding ", "hold ", "Hold "}) {
+                const size_t p = out.rfind(h, alt);
+                if (p != std::string::npos && alt - p <= strlen(h) + 1 && (s == std::string::npos || p < s)) s = p;
+            }
+            if (s == std::string::npos) continue;
+            const bool cap = out[s] == 'H';
+            const bool ing = out.compare(s, 3, "hol") == 0 || out.compare(s, 3, "Hol") == 0 ? out.compare(s + 4, 3, "ing") == 0 : false;
+            const std::string with = std::string(cap ? "P" : "p") + (ing ? "ressing " : "ress ");
+            out.replace(s, pos - s, with);
+            pos = s + with.size();
+        }
+    }
+}
+
 static const char *PromptFilter(const char *t)
 {
     if (!KeyPrompts()) return nullptr;
@@ -242,22 +279,27 @@ static const char *PromptFilter(const char *t)
     if (!any) return nullptr;
     static std::string out;
     out.clear();
+    auto word = [](int action) { return std::string("[") + KeyCapName(KeyActionKey(action)) + "]"; };   /* the key bound now */
     for (const char *p = t; *p; p++) {
         unsigned char c = (unsigned char)*p;
         switch (c) {
-        case 0xA9: out += "[H]"; break;
+        case 0xA9: out += word(KA_BASE); break;
         case 0xAA: out += "[Right Click]"; break;
-        case 0xAB: out += "[Space]"; break;
+        case 0xAB: out += word(KA_EVENT); break;
         case 0xAC: out += "[Left Click]"; break;
-        case 0xAD: out += "[Q]"; break;
+        case 0xAD: out += word(KA_ABILITY); break;
         case 0xAE: out += "[Alt]"; break;
         case 0xAF: out += "[Shift]"; break;
         case 0xB0: out += "[Ctrl]"; break;
-        case 0xB1: out += "[Z]"; break;
-        case 0xB2: out += "[C]"; break;
-        case 0xB3: out += "[V]"; break;
-        case 0xB4: out += "[X]"; break;
-        case '{': out += "[WASD]"; break;
+        case 0xB1: out += word(KA_AGGRESSIVE); break;
+        case 0xB2: out += word(KA_STAND); break;
+        case 0xB3: out += word(KA_NOATTACK); break;
+        case 0xB4: out += word(KA_DEFENSIVE); break;
+        case '{':
+            if (KeyScrollDefault()) out += "[WASD]";
+            else out += std::string("[") + KeyCapName(KeyActionKey(KA_SCROLL_UP)) + " " + KeyCapName(KeyActionKey(KA_SCROLL_LEFT)) + " " +
+                        KeyCapName(KeyActionKey(KA_SCROLL_DOWN)) + " " + KeyCapName(KeyActionKey(KA_SCROLL_RIGHT)) + "]";
+            break;
         case '}': out += "[the mouse]"; break;
         default: out += (char)c; break;
         }
@@ -271,6 +313,10 @@ static const char *PromptFilter(const char *t)
     swap(out, "press the D-pad (any direction)", "press [1], [2], [3] or [4]");
     swap(out, "with the directional pad", "with [1]-[4]");
     swap(out, "double-tap [Left Click]", "double-click");
+    {
+        const std::string stance[4] = {word(KA_AGGRESSIVE), word(KA_DEFENSIVE), word(KA_STAND), word(KA_NOATTACK)};
+        DropAltForStances(out, stance, 4);
+    }
     return out.c_str();
 }
 
@@ -317,6 +363,7 @@ static const KeyPad kKeyPad[] = {
 static uint16_t s_padButtons;
 static uint8_t s_padAnalog[8];
 static int16_t s_padStick[4];
+static int16_t s_scriptStick[2];                            /* scripted input's left stick (tests): held until "stick 0 0" */
 struct PadStep { uint16_t bits; uint8_t analog; uint8_t frames; };   /* analog: a mask of PadAnalog bits */
 static PadStep s_macro[8];
 static int s_macroN, s_macroAt, s_macroLeft;
@@ -467,6 +514,7 @@ static bool CommandWheelClick(bool play)
 /* WASD as the arrows, and a middle-button drag as the keypad camera keys,
  * folded into this frame's keys before the game's triggers read them. */
 static bool s_dragTurn;
+static bool s_dragPan;                                      /* a right-drag is panning: the pointer stays */
 static float s_drag[2];                                     /* this frame's mouse motion, game pixels */
 static void RemapKeys(bool play)
 {
@@ -477,6 +525,50 @@ static void RemapKeys(bool play)
     s_keyCur[0xCB] |= s_keyCur[0x1E];                       /* A left */
     s_keyCur[0xD0] |= s_keyCur[0x1F];                       /* S down */
     s_keyCur[0xCD] |= s_keyCur[0x20];                       /* D right */
+    /* Keys scroll at full speed at once and stop dead. The camera eases its
+     * focus towards the target speed (GAvPCamera::ProcessMovePhysics,
+     * XYAccel / XYDecel from the level): right for a stick, a lag on keys
+     * ("I have to wait for the camera to move"). While a scroll key is held,
+     * and until the focus has stopped after it, the camera's two rates are
+     * raised; the level's own come back after. */
+    {
+        static uint32_t cam;
+        static float acc, dec;
+        static int settle;
+        uint32_t c = m32(0x002F6AF4);                       /* GAvPCamera::pThe */
+        bool key = s_keyCur[0xC8] || s_keyCur[0xCB] || s_keyCur[0xD0] || s_keyCur[0xCD];
+        /* Two keys at once: each arrow's trigger calls GAvPCamera::Move for
+         * its own direction (Input_Move, 0x00029DF0), and each call replaces
+         * the focus's target velocity, so the last key won and W+A went
+         * only one way. With two (not opposite) held, the arrows are kept
+         * from the game and the one Move gets both, scaled so a diagonal is
+         * no faster than a straight scroll. */
+        int kx = (s_keyCur[0xCD] ? 1 : 0) - (s_keyCur[0xCB] ? 1 : 0);
+        int ky = (s_keyCur[0xD0] ? 1 : 0) - (s_keyCur[0xC8] ? 1 : 0);
+        if (c && kx && ky) {
+            s_keyCur[0xC8] = s_keyCur[0xCB] = s_keyCur[0xD0] = s_keyCur[0xCD] = 0;
+            const float k = 0.75f * 0.70710678f;            /* the key rate (c_KeyRate), per axis on a diagonal */
+            float fx = kx * k, fy = ky * k;
+            uint32_t bx, by;
+            std::memcpy(&bx, &fx, 4);
+            std::memcpy(&by, &fy, 4);
+            uint32_t ebx = g_ebx, ecx = g_ecx, edx = g_edx, esi = g_esi, edi = g_edi, eax = g_eax;
+            g_eax = c;
+            gcall(0x00029EF0, 8, {bx, by});                 /* GAvPCamera::Move(x, y) */
+            g_ebx = ebx; g_ecx = ecx; g_edx = edx; g_esi = esi; g_edi = edi; g_eax = eax;
+        }
+        if (cam && c != cam) cam = 0;                       /* a new level: nothing to put back */
+        if (c && key) {
+            if (!cam) { cam = c; acc = mf(c + 0x11C); dec = mf(c + 0x120); }
+            mf(c + 0x11C) = 1.0e6f;
+            mf(c + 0x120) = 1.0e6f;
+            settle = 4;
+        } else if (cam && c == cam && --settle <= 0) {
+            mf(c + 0x11C) = acc;
+            mf(c + 0x120) = dec;
+            cam = 0;
+        }
+    }
     if (s_dragTurn) {
         float dx = s_drag[0], dy = s_drag[1];
         if (dx < -0.5f) s_keyCur[0x47] = 1;                 /* keypad 7, 9: turn */
@@ -536,6 +628,27 @@ static void SamplePad()
             }
         }
         lastMode = mode;
+    }
+    /* Esc on the Dropship Uplink or the Shrine closes it (as Q, the pad's
+     * Black, does) instead of pausing the game behind it; the press stays
+     * hidden from the game until Esc is let go, so the same press cannot
+     * pause once the screen has closed. */
+    {
+        static bool escCloses;
+        static int blackFrames;
+        if (!s_keyCur[0x01])
+            escCloses = false;
+        else if (!escCloses && s_keyCur[0x01] && !s_keyPrev[0x01] && OrderingMenuUp() && m32(0x002F6990)) {
+            escCloses = true;
+            blackFrames = 4;                                /* a short press of Black */
+            fprintf(stderr, "[PC] Esc closes the Uplink / Shrine (frame %u)\n", g_avpe_frames);
+        }
+        if (escCloses)
+            s_keyCur[0x01] = 0;
+        if (blackFrames > 0) {
+            blackFrames--;
+            s_padAnalog[PadBlack] = 0xFF;
+        }
     }
     /* A key presses its gamepad button only if it went down while no
      * keyboard trigger claimed it: Esc opens the pause menu through the PC
@@ -619,8 +732,79 @@ static void SamplePad()
      * the pointer (move, attack, pick up, take a trophy, repair, heal). Zono's
      * PC right-button binding does less (no trophies). */
     s_rightIsB = play;
-    if (play && (s_btnCur & 2))
-        s_padAnalog[PadB] = 0xFF;
+    /* Right-drag pans the camera; a right click (no drag) is still the order,
+     * given when the button comes up. With Shift or Alt (attack-move,
+     * waypoint) the right button is B at once, as before. The pan moves the
+     * focus against the drag ("grab the ground"), turned to the camera's
+     * heading as GAvPCamera::Move turns the stick, sized so the ground moves
+     * about as far as the cursor at the current zoom. */
+    {
+        static int state;                                   /* 0 idle, 1 pressed (not yet a drag), 2 panning */
+        static float moved;
+        static int clickFrames;
+        const bool down = play && (s_btnCur & 2), wasDown = play && (s_btnPrev & 2);
+        if (s_mouseAsPad) {
+            state = 0;
+            if (down) s_padAnalog[PadB] = 0xFF;
+        } else {
+            if (down && !wasDown) { state = 1; moved = 0; }
+            if (!down && state) {
+                if (state == 1) clickFrames = 3;            /* a click: the order, now */
+                else fprintf(stderr, "[PC] right-drag pan ended (frame %u)\n", g_avpe_frames);
+                state = 0;
+            }
+            if (state == 1) {
+                moved += std::fabs(s_drag[0]) + std::fabs(s_drag[1]);
+                if (moved > 6.0f) {
+                    state = 2;
+                    fprintf(stderr, "[PC] right-drag pans the camera (frame %u)\n", g_avpe_frames);
+                }
+            }
+            uint32_t c = m32(0x002F6AF4);                   /* GAvPCamera::pThe */
+            /* Smoothing: a mouse reports whole counts, so at high frame rates a
+             * slow diagonal arrives as alternating sideways and vertical steps,
+             * and the view zig-zagged along the axes (playtest: "snapping to one
+             * of four directions"). The drag goes into a pending motion that the
+             * view takes up over about 40 ms, as other RTS camera drags do; it
+             * keeps going for that long after the button comes up.
+             * AVPE_PC_DRAG_SMOOTH=0 applies each frame's motion at once. */
+            static float pend[2];
+            static uint64_t lastTick;
+            static float tau = -1.0f;
+            if (tau < 0.0f) { const char *e = getenv("AVPE_PC_DRAG_SMOOTH"); tau = e ? (float)atof(e) / 1000.0f : 0.040f; }
+            if (state == 2) { pend[0] += s_drag[0]; pend[1] += s_drag[1]; }
+            else if (state == 1 || !c) { pend[0] = pend[1] = 0.0f; }
+            const uint64_t now = SDL_GetTicks64();
+            const float dt = lastTick ? std::min(0.1f, (now - lastTick) / 1000.0f) : 0.0f;
+            lastTick = now;
+            float take = tau > 0.0f ? 1.0f - std::exp(-dt / tau) : 1.0f;
+            float step[2] = {pend[0] * take, pend[1] * take};
+            if (std::fabs(pend[0]) < 0.02f && std::fabs(pend[1]) < 0.02f) step[0] = pend[0], step[1] = pend[1];
+            pend[0] -= step[0]; pend[1] -= step[1];
+            static int panLog = -1;
+            if (panLog < 0) panLog = getenv("AVPE_PC_PANLOG") != nullptr;
+            if (panLog && (step[0] != 0.0f || step[1] != 0.0f))
+                fprintf(stderr, "[PC] pan step %.3f,%.3f (frame %u)\n", step[0], step[1], g_avpe_frames);
+            if (c && (step[0] != 0.0f || step[1] != 0.0f)) {
+                float ox = mf(c + 0x13C), oy = mf(c + 0x140), oz = mf(c + 0x144);
+                float dist = std::sqrt(ox * ox + oy * oy + oz * oz);
+                float fov = mf(c + 0x118);
+                float fovRad = fov > 3.2f ? fov * 3.14159265f / 180.0f : fov;   /* degrees or radians */
+                float k = 2.0f * dist * std::tan(fovRad * 0.5f) / 480.0f;       /* world units per game pixel */
+                float sx = -step[0] * k, sy = step[1] * k;  /* the stick's frame: x right, y up */
+                float a = std::atan2(-ox, oy);              /* the heading, as Move takes it (eye - focus = Offset) */
+                float cs = std::cos(a), sn = std::sin(a);
+                mf(c + 0x10C) += cs * sx - sn * sy;
+                mf(c + 0x110) += sn * sx + cs * sy;
+                m32(c + 0x148) = 0;                         /* stop following a unit, as Move does */
+            }
+            s_dragPan = state == 2;
+            if (clickFrames > 0) {
+                clickFrames--;
+                s_padAnalog[PadB] = 0xFF;
+            }
+        }
+    }
     /* The mission briefing (GExitMissionGoalsButton, 0x00069F50) runs a
      * modal loop in input mode 8 that ends on START: a click, Enter or Space
      * end it too. */
@@ -672,6 +856,10 @@ static void SamplePad()
         s_padStick[1] = ax(SDL_CONTROLLER_AXIS_LEFTY, true);
         s_padStick[2] = ax(SDL_CONTROLLER_AXIS_RIGHTX, false);
         s_padStick[3] = ax(SDL_CONTROLLER_AXIS_RIGHTY, true);
+    }
+    if (s_scriptStick[0] || s_scriptStick[1]) {
+        s_padStick[0] = s_scriptStick[0];
+        s_padStick[1] = s_scriptStick[1];
     }
     /* a virtual controller for the play tester (pc_playtest.cpp): pressed on top of everything else */
     s_padButtons |= g_avpe_virt_pad_buttons;
@@ -778,6 +966,20 @@ static void ScriptedInput()
             ev.motion.yrel = (int)std::lround((atof(b) - py) * h / 480.0f / std::max(0.01f, S().mouse));
             HandleEvent(&ev);
         }
+    } else if (!strcmp(what, "where")) {                   /* log the game's pointer and its input type (tests) */
+        float px = -1, py = -1;
+        uint32_t ptr = m32(0x002F6AEC);
+        GamePointerPos(px, py);
+        fprintf(stderr, "[PC] pointer at %.0f,%.0f type %u (frame %u)\n", px, py, ptr ? m32(ptr + 0x22C) : 0, g_avpe_frames);
+    } else if (!strcmp(what, "cam")) {                     /* log the camera's focus and velocity (tests) */
+        uint32_t c = m32(0x002F6AF4);
+        if (c)
+            fprintf(stderr, "[PC] camera at %.2f,%.2f vel %.2f,%.2f acc %.1f fov %.3f dist %.2f (frame %u)\n", mf(c + 0x10C), mf(c + 0x110),
+                    mf(c + 0x164), mf(c + 0x168), mf(c + 0x11C), mf(c + 0x118),
+                    std::sqrt(mf(c + 0x13C) * mf(c + 0x13C) + mf(c + 0x140) * mf(c + 0x140) + mf(c + 0x144) * mf(c + 0x144)), g_avpe_frames);
+    } else if (!strcmp(what, "stick")) {                   /* the pad's left stick, -32768..32767, until "stick 0 0" */
+        s_scriptStick[0] = (int16_t)atoi(a);
+        s_scriptStick[1] = (int16_t)atoi(b);
     } else if (!strcmp(what, "wheel")) {
         ev.type = SDL_MOUSEWHEEL;
         ev.wheel.y = atoi(a);
@@ -821,7 +1023,7 @@ static void Sample()
     for (int i = 0; i < 256; i++) s_keyCur[i] = s_keyLive[i] | s_keyHit[i];
     std::memcpy(s_keyPhysPrev, s_keyPhys, sizeof s_keyPhys);
     std::memcpy(s_keyPhys, s_keyCur, sizeof s_keyCur);
-    if (m32(0x002F6990) != 0 && !MenuMouseActive() && !OverlayOpen())
+    if (m32(0x002F6990) != 0 && !MenuMouseActive())
         KeysTranslate(s_keyCur);                            /* in a mission: the rebound keys (pc_keys.cpp) */
     std::memset(s_keyHit, 0, sizeof s_keyHit);
     s_btnPrev = s_btnCur;
@@ -846,17 +1048,27 @@ static void Sample()
         s_axisCur[i] = s_motion[i] * (i < 2 ? 0.5f * sens : 1.0f) / 10000.0f;
         s_motion[i] = 0;
     }
-    /* the settings overlay (F10) takes everything while it is open */
-    uint16_t navButtons = 0; uint8_t navAnalog[8] = {};
-    if (SDL_GameController *c = s_controller) {
-        if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_UP)) navButtons |= PadUp;
-        if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_DOWN)) navButtons |= PadDown;
-        if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_LEFT)) navButtons |= PadLeft;
-        if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) navButtons |= PadRight;
-        navAnalog[PadA] = SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_A) ? 0xFF : 0;
-        navAnalog[PadB] = SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_B) ? 0xFF : 0;
+    /* A movie on screen: a press (key, click, pad button) skips it, and the game sees none of
+     * it until everything is let go. The front end runs its menu under the logos and the
+     * intro, so Space or Enter there went to the menu (and could start a game). */
+    static uint32_t padPrev;
+    static bool movieHold;
+    uint32_t pad = 0;
+    if (s_controller)
+        for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++)
+            if (SDL_GameControllerGetButton(s_controller, (SDL_GameControllerButton)b)) pad |= 1u << b;
+    const bool movie = MovieActive();
+    bool held = pad || s_btnCur, press = (pad & ~padPrev) || (s_btnCur & ~s_btnPrev);
+    for (int k = 0; k < 256; k++) {
+        if (s_keyPhys[k]) held = true;
+        if (s_keyPhys[k] && !s_keyPhysPrev[k]) press = true;
     }
-    s_overlayInput = bindKeys || OverlayFrame(s_keyPhys, s_keyPhysPrev, s_mouseX, s_mouseY, s_btnCur, s_btnPrev, s_wheelSteps, navButtons, navAnalog);
+    padPrev = pad;
+    if (movie && press) MovieSkip();
+    if (movie) movieHold = true;
+    else if (!held) movieHold = false;
+    /* a Key Bindings row waiting for its key takes everything (and a movie, above) */
+    s_overlayInput = bindKeys || movie || movieHold;
     if (s_overlayInput) {                                   /* the keys stay (for their edges); the game sees none */
         std::memset(s_axisCur, 0, sizeof s_axisCur);
         s_wheelSteps = 0;
@@ -879,6 +1091,23 @@ static void Sample()
         WheelZoom(MenuMouseActive() ? 0 : s_wheelSteps);   /* pc_menu.cpp */
         s_wheelSteps = 0;
     }
+    /* The pad's left stick turns the mission pointer into the pad cursor
+     * (GAvPCamera's stick handler: GAvPPointer::SetInputType(1, centre)),
+     * and in that mode the pointer ignores mouse motion
+     * (GAvPPointer::Input_UpdatePosition returns at once); the Xbox had no
+     * mouse, so nothing switched it back and the mouse stayed dead until the
+     * level was reloaded. Moving the mouse now takes the pointer back, where
+     * it is (type 2, not centred), as the game's own mouse switch does. */
+    if (m32(0x002F6990) && !MenuMouseActive() && !(s_btnCur & 4) && (s_axisCur[0] != 0.0f || s_axisCur[1] != 0.0f)) {
+        uint32_t ptr = m32(0x002F6AEC);                     /* GAvPPointer::pThe */
+        if (ptr && m32(ptr + 0x22C) == 1) {
+            uint32_t ebx = g_ebx, ecx = g_ecx, edx = g_edx, esi = g_esi, edi = g_edi, eax = g_eax;
+            g_edi = ptr;
+            gcall(0x0002BAB0, 8, {2, 0});                   /* GAvPPointer::SetInputType(mouse, no centring) */
+            g_ebx = ebx; g_ecx = ecx; g_edx = edx; g_esi = esi; g_edi = edi; g_eax = eax;
+            fprintf(stderr, "[PC] the mouse takes the pointer back from the pad cursor (frame %u)\n", g_avpe_frames);
+        }
+    }
     SamplePad();
     FlushChars();
 }
@@ -900,7 +1129,7 @@ static uint32_t KeyboardMouseInput(uint32_t device, uint32_t button, bool previo
         return SelectGameButton(previous);                  /* a press held back for the drag box (pc_select.cpp) */
     if (button < 3)
         return ((previous ? s_btnPrev : s_btnCur) >> button) & 1;
-    if (button >= 4 && button <= 5 && s_dragTurn)
+    if (button >= 4 && button <= 5 && (s_dragTurn || s_dragPan))
         return 0;                                           /* the drag turns the camera, the pointer stays */
     if (button >= 4 && button <= 6) {
         float f = (previous ? s_axisPrev : s_axisCur)[button - 4];

@@ -36,6 +36,7 @@ void HandleEvent(const void *sdlEvent);
 void MenuMouseFrame(float x, float y, bool moved, uint8_t buttons, uint8_t prevButtons, int wheel);
 uint16_t MenuMousePadBits();     /* d-pad taps (wheel, sliders) */
 bool MenuMouseActive();
+bool OrderingMenuUp();                                  /* the Dropship Uplink or the Shrine is up (pc_menu.cpp) */
 bool MenuMouseTakesClick();
 void WheelZoom(int notches);    /* once a frame: wheel notches zoom the mission camera */     /* a left click went to a HUD button: hide it from the game */
 bool MenuMouseClickA();         /* a click with nothing to point at: press A */
@@ -91,9 +92,19 @@ bool KeyActionSet(int a, int dik);
 void KeyActionsReset();
 const char *KeyActionShort(int a);    /* "Scroll Up": the label on the pause menu's Key Bindings pages */
 bool KeyActionAssign(int a, int dik); /* KeyActionSet, an action already on that key taking the old one */
+/* the first actions of pc_keys.cpp's table, by place (checked there), for the prompts that name their keys */
+enum KeyAct { KA_SCROLL_UP, KA_SCROLL_LEFT, KA_SCROLL_DOWN, KA_SCROLL_RIGHT, KA_ABILITY, KA_ABILITY2, KA_AGGRESSIVE, KA_DEFENSIVE,
+              KA_STAND, KA_NOATTACK, KA_PATROL, KA_FOLLOW, KA_GATHER, KA_EVENT, KA_BASE, KA_CAMERA };
+uint32_t KeyBindingsStamp();          /* changes whenever a binding does (the prompt art is drawn again) */
+const char *KeyCapName(int dik);      /* "Q", "Space", "Enter", "Num 4": a key's name in a sentence (the next call replaces it) */
+const char *KeyCapShort(int dik);     /* up to three characters for a key cap: "Q", "SPC", "N4", "F6" (the next call replaces it) */
+bool KeyScrollDefault();              /* the four scroll keys are W A S D */
 bool MenuKeysFrame(const uint8_t *phys, const uint8_t *physPrev, bool padA, bool padB, uint8_t mouse, uint8_t mousePrev);
 bool MenuKeysActivate(uint32_t item);
 void MenuLevelReset();                /* pc_soak.cpp, every level load: the menu records made from the level heap go */
+bool KeysMouseText(std::vector<std::string> &lines, float &x, float &y);   /* the Key Bindings page's Mouse Controls text */
+bool KeysScrollHint(float &x, float &y);   /* the Key Bindings legend's Scroll word: its icon's place (game units) */
+bool KeysScrollMarks(float &cx, float &yTop, float &yBot, bool &up, bool &down);   /* the Key Bindings page scrolls: where its marks go (game units) */
 int ControlsPageShown();               /* Pause > Controls > Keyboard & Mouse is up: its picture is drawn (pc_render.cpp) */
 int KeyActionGroup(int a);            /* 0 camera, 1 units, 2 orders and groups, 3 game */ /* pc_menu.cpp: a click on a Key Bindings row (true: taken) */
 void KeyIniLines(std::vector<std::string> &out);
