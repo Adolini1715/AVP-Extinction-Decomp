@@ -742,12 +742,14 @@ static void SamplePad()
         static int state;                                   /* 0 idle, 1 pressed (not yet a drag), 2 panning */
         static float moved;
         static int clickFrames;
+        static float held[2];                               /* motion since the press, until it counts as a drag */
+        static bool carry;
         const bool down = play && (s_btnCur & 2), wasDown = play && (s_btnPrev & 2);
         if (s_mouseAsPad) {
             state = 0;
             if (down) s_padAnalog[PadB] = 0xFF;
         } else {
-            if (down && !wasDown) { state = 1; moved = 0; }
+            if (down && !wasDown) { state = 1; moved = 0; held[0] = held[1] = 0; }
             if (!down && state) {
                 if (state == 1) clickFrames = 3;            /* a click: the order, now */
                 else fprintf(stderr, "[PC] right-drag pan ended (frame %u)\n", g_avpe_frames);
@@ -755,8 +757,9 @@ static void SamplePad()
             }
             if (state == 1) {
                 moved += std::fabs(s_drag[0]) + std::fabs(s_drag[1]);
+                held[0] += s_drag[0]; held[1] += s_drag[1];
                 if (moved > 6.0f) {
-                    state = 2;
+                    state = 2; carry = true;
                     fprintf(stderr, "[PC] right-drag pans the camera (frame %u)\n", g_avpe_frames);
                 }
             }
@@ -772,7 +775,8 @@ static void SamplePad()
             static uint64_t lastTick;
             static float tau = -1.0f;
             if (tau < 0.0f) { const char *e = getenv("AVPE_PC_DRAG_SMOOTH"); tau = e ? (float)atof(e) / 1000.0f : 0.040f; }
-            if (state == 2) { pend[0] += s_drag[0]; pend[1] += s_drag[1]; }
+            if (carry) { pend[0] = held[0]; pend[1] = held[1]; carry = false; }   /* the drag starts where the press did */
+            else if (state == 2) { pend[0] += s_drag[0]; pend[1] += s_drag[1]; }
             else if (state == 1 || !c) { pend[0] = pend[1] = 0.0f; }
             const uint64_t now = SDL_GetTicks64();
             const float dt = lastTick ? std::min(0.1f, (now - lastTick) / 1000.0f) : 0.0f;
@@ -790,8 +794,34 @@ static void SamplePad()
                 float dist = std::sqrt(ox * ox + oy * oy + oz * oz);
                 float fov = mf(c + 0x118);
                 float fovRad = fov > 3.2f ? fov * 3.14159265f / 180.0f : fov;   /* degrees or radians */
-                float k = 2.0f * dist * std::tan(fovRad * 0.5f) / 480.0f;       /* world units per game pixel */
-                float sx = -step[0] * k, sy = step[1] * k;  /* the stick's frame: x right, y up */
+                /* Grab the ground: the focus moves by exactly what the ground under the pointer would
+                 * move for this much mouse, so the map stays under the hand. The view looks down at
+                 * an angle, so a pixel up or down the screen covers more ground than a pixel sideways
+                 * (1 / sin of the tilt at the centre, more toward the top): with one scale for both,
+                 * as before, an up-down drag moved the map only 3/4 as far as the hand and a diagonal
+                 * drag slid off toward the sideways axis (measured, pcsmoke rightdrag_gain). G() is
+                 * the ground point (right, forward of the focus) seen at u, v pixels from the screen
+                 * centre: the ray through that pixel met with the focus's ground plane. */
+                float tpp = 2.0f * std::tan(fovRad * 0.5f) / 480.0f;            /* tangent per game pixel */
+                float H = std::max(0.05f * dist, std::fabs(oz)), dh = std::sqrt(std::max(0.0f, dist * dist - H * H));
+                auto G = [&](float u, float v, float &gx, float &gy) {
+                    float den = std::max(0.2f * H, H - tpp * v * dh);           /* never past the horizon */
+                    float t = H * dist / den;
+                    gx = t * tpp * u;
+                    gy = -dh + t * (dh + tpp * v * H) / dist;
+                };
+                float ppx = 320.0f, ppy = 240.0f;
+                GamePointerPos(ppx, ppy);
+                float u = ppx - 320.0f, v = 240.0f - ppy, g0x, g0y, g1x, g1y;
+                G(u, v, g0x, g0y);
+                G(u + step[0], v - step[1], g1x, g1y);
+                /* The rotation below is the stick's (GAvPCamera::Move): its y axis points from the
+                 * focus back to the eye, so "forward" is minus y. Until v0.1.1 the forward part went in
+                 * with the stick's sign: left-right grabbed the map but up-down pushed it the other
+                 * way, so a diagonal drag went off along the wrong diagonal and only the four straight
+                 * directions felt right (playtest: "the vertical axis should be inverted", "only 4
+                 * directions"). Measured against the ground under the pointer (pcsmoke rightdrag_gain). */
+                float sx = g0x - g1x, sy = -(g0y - g1y);
                 float a = std::atan2(-ox, oy);              /* the heading, as Move takes it (eye - focus = Offset) */
                 float cs = std::cos(a), sn = std::sin(a);
                 mf(c + 0x10C) += cs * sx - sn * sy;
@@ -970,7 +1000,9 @@ static void ScriptedInput()
         float px = -1, py = -1;
         uint32_t ptr = m32(0x002F6AEC);
         GamePointerPos(px, py);
-        fprintf(stderr, "[PC] pointer at %.0f,%.0f type %u (frame %u)\n", px, py, ptr ? m32(ptr + 0x22C) : 0, g_avpe_frames);
+        uint32_t gp = GamePointerObject();
+        fprintf(stderr, "[PC] pointer at %.0f,%.0f type %u world %.3f,%.3f (frame %u)\n", px, py, ptr ? m32(ptr + 0x22C) : 0,
+                gp ? mf(gp + 0x1A8) : 0.0f, gp ? mf(gp + 0x1AC) : 0.0f, g_avpe_frames);
     } else if (!strcmp(what, "cam")) {                     /* log the camera's focus and velocity (tests) */
         uint32_t c = m32(0x002F6AF4);
         if (c)

@@ -35,6 +35,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -86,7 +87,8 @@ struct Movie {
     bool played = false;                /* Play ran (its turn was taken and given back there) */
 };
 constexpr uint32_t kHandle = 0x7E000000u;
-Movie *s_movies[4];
+std::shared_ptr<Movie> s_movies[4];   /* shared: the game thread can still be reading a movie's clock
+                                       * while its worker closes it (a skip on a fast PC crashed here) */
 std::mutex s_tableLock;
 
 /* One movie at a time, in the order the game made the decoders. The front end starts the
@@ -111,7 +113,7 @@ void TurnDone(uint64_t t)
     s_turnCv.notify_all();
 }
 
-Movie *Get(uint32_t h)
+std::shared_ptr<Movie> Get(uint32_t h)
 {
     if ((h & 0xFFFFFF00u) != kHandle || (h & 0xFF) >= 4) return nullptr;
     std::lock_guard<std::mutex> g(s_tableLock);
@@ -296,7 +298,7 @@ bool MovieActive() { return s_active; }
 void MovieSkip()
 {
     std::lock_guard<std::mutex> t(s_tableLock);
-    for (Movie *m : s_movies)
+    for (auto &m : s_movies)
         if (m && m->played && !m->stop) {
             m->stop = true;
             fprintf(stderr, "[MOVIE] %s skipped by the player\n", m->name.c_str());
@@ -375,7 +377,7 @@ void sub_001D5A2D(void)
     {
         std::lock_guard<std::mutex> g(s_tableLock);
         for (int i = 0; i < 4 && slot < 0; i++)
-            if (!s_movies[i]) { s_movies[i] = m; slot = i; }
+            if (!s_movies[i]) { s_movies[i] = std::shared_ptr<Movie>(m, Close); slot = i; }
     }
     if (slot < 0) { Close(m); Return(0x80004005u, 12); return; }
     {
@@ -399,7 +401,8 @@ void sub_001D60C2(void)
 void sub_001D62C7(void)
 {
     if (!MoviesOn()) { sub_001D62C7_gen(); return; }
-    if (Movie *m = Get(Arg(0))) {
+    if (auto mp = Get(Arg(0))) {
+        Movie *m = mp.get();
         /* The game's stall check (GVideoPlayer::Process, 0x121190) ends a movie whose clock
          * (0x1D6B04) is 5 s behind the game's clock, which starts with the player. A movie
          * waiting for its turn must count that wait, or it is cut off the moment it starts
@@ -423,13 +426,13 @@ void sub_001D5F71(void)
 {
     if (!MoviesOn()) { sub_001D5F71_gen(); return; }
     const uint32_t h = Arg(0);
-    if (Movie *m = Get(h)) {
+    if (auto m = Get(h)) {
         {
             std::lock_guard<std::mutex> g(s_tableLock);
             s_movies[h & 0xFF] = nullptr;
         }
         if (!m->played) TurnDone(m->ticket);            /* closed without playing: its turn passes */
-        Close(m);
+        /* freed when the last holder (this, or a clock read on the game thread) lets go */
     }
     Return(0, 4);
 }
@@ -438,7 +441,10 @@ void sub_001D5F71(void)
 void sub_001D647C(void)
 {
     if (!MoviesOn()) { sub_001D647C_gen(); return; }
-    if (Movie *m = Get(Arg(0))) {
+    if (auto m = Get(Arg(0))) {
+        const uint32_t from = m32(g_esp);                 /* 0x12123B: the player's skip; 0x12129B: the 5 s stall check */
+        fprintf(stderr, "[MOVIE] %s terminated by the game (%s, return %08X)\n", m->name.c_str(),
+                from == 0x0012123Bu ? "skip button" : from == 0x0012129Bu ? "stall check" : "other", from);
         m->stop = true;
         std::lock_guard<std::mutex> g(s_turnLock);
         s_turnCv.notify_all();                            /* (a movie still waiting for its turn gives it up) */
@@ -451,7 +457,7 @@ void sub_001D647C(void)
 void sub_001D6B04(void)
 {
     if (!MoviesOn()) { sub_001D6B04_gen(); return; }
-    Movie *m = Get(Arg(0));
+    auto m = Get(Arg(0));
     uint32_t ms = 0;
     if (m && m->startUs) {
         const int64_t now = std::chrono::duration_cast<std::chrono::microseconds>(
