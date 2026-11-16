@@ -126,7 +126,8 @@ int ControllerType()
 }
 static bool s_overlayInput;
 static bool s_rightIsB;                                     /* in play the right button is pad B */
-static bool s_mouseAsPad;                                   /* Shift / Alt held: mouse buttons are pad A / B */                                 /* the settings overlay has the input this frame */
+static bool s_mouseAsPad;                                   /* Shift / Alt held: mouse buttons are pad A / B */
+static int s_leftRoute, s_rightRoute;                       /* where a press goes, fixed when it goes down: 0 none, 1 mouse, 2 pad */                                 /* the settings overlay has the input this frame */
 
 /* Typed text goes to GInputDevice's character queue (the TEXT trigger's
  * handler drains it): what the PC build's window procedure did with WM_CHAR,
@@ -718,15 +719,27 @@ static void SamplePad()
      * a unit to the selection, Shift+right click attack-moves, Alt+right
      * click sets a waypoint. Zono's PC mouse bindings know no modifiers. */
     s_mouseAsPad = play && (s_keyCur[0x2A] || s_keyCur[0x36] || s_keyCur[0x38]);
+    /* A press keeps the route it started on until it comes up. Deciding it every frame from
+     * the modifiers split one click between the two: a left drag started without Alt and
+     * finished with Alt (or the other way round) never showed the game its release, and the
+     * game's group drag stayed stuck on (issue #2: "holding Alt while clicking or drag clicking
+     * units ... stuck making the group unit click drag"). */
+    auto route = [&](int &r, int bit) {
+        const bool cur = s_btnCur & bit, prev = s_btnPrev & bit;
+        if (cur && !prev) r = s_mouseAsPad ? 2 : 1;
+        else if (!cur && !prev) r = 0;
+    };
+    route(s_leftRoute, 1);
+    route(s_rightRoute, 2);
     if (getenv("AVPE_PC_INPUTLOG") && (s_btnCur & 3))
         fprintf(stderr, "[PC] mouse %X play %d shift %d alt %d (frame %u)\n", s_btnCur, play, s_keyCur[0x2A], s_keyCur[0x38], g_avpe_frames);
     bool wheelClick = CommandWheelClick(play);
     {   /* the drag box (pc_select.cpp): a left press not taken by the HUD, the minimap or the wheel */
         float mx, my;
-        bool eligible = !s_mouseAsPad && !wheelClick && !MenuMouseTakesClick() && !MiniMapPointer(mx, my);
+        bool eligible = s_leftRoute != 2 && !wheelClick && !MenuMouseTakesClick() && !MiniMapPointer(mx, my);
         SelectFrame(play, eligible, s_btnCur & 1, s_btnPrev & 1, s_keyCur[0x1D] || s_keyCur[0x9D]);
     }
-    if (s_mouseAsPad && (s_btnCur & 1) && !wheelClick)
+    if (s_leftRoute == 2 && (s_btnCur & 1) && !wheelClick)
         s_padAnalog[PadA] = 0xFF;
     /* The right button is always the pad's B in play: the default action at
      * the pointer (move, attack, pick up, take a trophy, repair, heal). Zono's
@@ -745,7 +758,7 @@ static void SamplePad()
         static float held[2];                               /* motion since the press, until it counts as a drag */
         static bool carry;
         const bool down = play && (s_btnCur & 2), wasDown = play && (s_btnPrev & 2);
-        if (s_mouseAsPad) {
+        if (s_rightRoute == 2) {
             state = 0;
             if (down) s_padAnalog[PadB] = 0xFF;
         } else {
@@ -1153,7 +1166,7 @@ static uint32_t KeyboardMouseInput(uint32_t device, uint32_t button, bool previo
         return button < 256 && (previous ? s_keyPrev : s_keyCur)[button] ? 1 : 0;
     if (MenuMouseActive())
         return 0;                                           /* the menus have the mouse (pc_menu.cpp) */
-    if ((button == 0 && s_mouseAsPad) || (button == 1 && s_rightIsB))
+    if ((button == 0 && s_leftRoute == 2) || (button == 1 && s_rightIsB))
         return 0;                                           /* the pad has these clicks */
     if (button == 0 && MenuMouseTakesClick())
         return 0;                                           /* a HUD button took this click */
