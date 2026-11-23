@@ -30,6 +30,9 @@
 #include "avpe/SFX.h"
 #include "avpe/ZArray.h"
 #include <cstring>
+#include <cstdlib>
+#include <cmath>
+#include <vector>
 using namespace avpe;
 
 /* The CRendMiniMap* resources draw GMiniMap's layers (Minimap.cpp). They
@@ -487,6 +490,9 @@ uint32_t CPathFinder_BestOpen(uint32_t self)
     return best;
 }
 
+static int PathFixOption();
+static int PathSmooth(uint32_t self, uint32_t path, int lo, int hi);
+
 /* 0x00119540  CPathFinder::BuildPath(CPathStack *old, CPathNode *end) (stdcall:
  * this, old, end): a new path stack (0x14 bytes: points (12 bytes each),
  * last index, .., complete flag +0xC) of the corners of the node chain
@@ -540,6 +546,7 @@ uint32_t CPathFinder_BuildPath(uint32_t self, uint32_t old, uint32_t end, uint32
             for (int w = 0; w < 3; w++)
                 m32(m32(path) + 12 * j + 4 * w) = m32(m32(old) + 12 * j + 4 * w);
     }
+    const int kNew = k;                                     /* this search's points start here */
     if (m8(slot1)) {
         for (int w = 0; w < 3; w++)
             m32(m32(path) + 12 * k + 4 * w) = m32(self + 8 + 4 * w);
@@ -570,6 +577,7 @@ uint32_t CPathFinder_BuildPath(uint32_t self, uint32_t old, uint32_t end, uint32
         dir = m8(c + 8);
         k++;
     }
+    const int kEnd = k;                                     /* ... and end before the old path's tail */
     if (m8(self + 0x701A8) && old && (int32_t)m32(self + 0x701AC) <= (int32_t)m32(old + 4)) {
         for (int32_t j = (int32_t)m32(self + 0x701AC); j <= (int32_t)m32(old + 4); j++, k++)
             for (int w = 0; w < 3; w++)
@@ -579,6 +587,12 @@ uint32_t CPathFinder_BuildPath(uint32_t self, uint32_t old, uint32_t end, uint32
         uint32_t last = m32(path) + 12 * m32(path + 4), up = m32(self + 0x7006C) + 0x40;
         if (mf(last) == mf(up) && mf(last + 4) == mf(up + 4) && mf(last + 8) == mf(up + 8))
             m32(path + 4) = m32(path + 4) - 1;
+    }
+    if (PathFixOption()) {                                  /* PC option: drop corners a straight line passes */
+        int hi = kEnd - 1;
+        if ((int)m32(path + 4) < hi)                        /* a local path's own end point was dropped */
+            hi = (int)m32(path + 4);
+        PathSmooth(self, path, kNew, hi);
     }
     if (old)
         gcall_at(0x00119840, 0x0011A2F0, 0, {}, regs().set(EAX, self).set(EDX, old));   /* FreePathStack */
@@ -673,7 +687,154 @@ int32_t CPathFinder_GetSuccessors(uint32_t self, uint32_t cell, uint32_t maskslo
     return count;
 }
 
+/* ---- PC option: improved pathfinding (AVPE_PC_PATHFIX=1, the launcher's "Improved
+ * pathfinding"; off by default, and then nothing below runs and the search is the original's).
+ * The original search treats a diagonal step as costing the same as a straight one and guesses
+ * the remaining cost with the Manhattan distance, which overestimates on an 8-way grid: the
+ * search is greedy, takes routes up to ~41% longer than needed and hugs the goal side of
+ * obstacles; it only accepts a better route to a node when it is a whole step better; and the
+ * route it hands back is a zigzag of cell centres. With the option on (GetPath below):
+ * diagonal steps cost 3*sqrt(2), the estimate is the octile distance (admissible), any real
+ * improvement is accepted; and BuildPath drops every corner the unit can walk past in a
+ * straight line (the same blocked-cell rules the search used). notes: avpe/notes/pathfinding_review.md */
+static int PathFixOption()
+{
+    static int on = -1;
+    if (on < 0) { const char *e = getenv("AVPE_PC_PATHFIX"); on = e && atoi(e) > 0; }
+    return on;
+}
+
+/* The search's test for one cell (GetSuccessors' test of a neighbour, without the first-step
+ * DetailedCollisionCheck): the map height for the unit's class, and units of the searched kinds. */
+static bool PathCellBlocked(uint32_t self, uint32_t cell)
+{
+    GuestFrame frame(0x60);
+    const uint32_t sp = g_esp;
+    const uint32_t POS = sp + 0x34, COPY = sp + 0x40;
+    const uint32_t sebx = g_ebx, secx = g_ecx, sedx = g_edx, sesi = g_esi, sedi = g_edi, seax = g_eax, sebp = g_ebp;
+    uint32_t nColl = m32(m32(0x002F687C) + 0x6C);
+    uint32_t gridBase = m32(m32(GSectionMgr_pThe) + 0x38);
+    uint32_t sm = m32(GSectionMgr_pThe);
+    if ((int32_t)(cell & 0xFFFF) >= (int32_t)m32(sm + 0x58) || (int32_t)(cell >> 16) >= (int32_t)m32(sm + 0x5C))
+        return true;
+    mf(POS) = (float)((double)(int32_t)(cell & 0xFFFF) - mf(sm + 0x4C) + 0.5);
+    mf(POS + 4) = (float)((double)(int32_t)(cell >> 16) - mf(sm + 0x50) + 0.5);
+    bool bl = false;
+    for (uint32_t i = 0; i < nColl && !bl; i++) {
+        uint32_t obj = m32(0x002CC2A0 + 4 * i);
+        m32(sp + 0x30) = obj;
+        float x = mf(POS), y = mf(POS + 4);
+        if (!(mf(obj + 0x70) <= x && x <= mf(obj + 0x7C) && mf(obj + 0x74) <= y && y <= mf(obj + 0x80)))
+            continue;
+        uint32_t h = gcall(0x000DB7F0, 8, {m32(POS), m32(POS + 4)}, regs().set(ESI, m32(obj)));
+        if (m8(m32(self + 0x7006C) + 0x6C) < (uint8_t)(m8(h) >> 4))
+            bl = true;
+        uint32_t sm2 = m32(GSectionMgr_pThe);
+        int32_t gy = (int32_t)((double)(int32_t)((cell >> 16) & 0xFFFE) * -0.5);
+        int32_t gw = (int32_t)((double)(int32_t)m32(sm2 + 0x58) * 0.5);
+        int32_t gx = (int32_t)((double)(int32_t)(cell & 0xFFFE) * -0.5);
+        uint32_t idx = (uint32_t)(gy * gw + gx);
+        for (uint32_t e = m32(gridBase - idx * 4); e && !bl; e = m32(e + 4)) {
+            uint32_t u = m32(e + 8);
+            uint32_t o2 = m32(0x00289E40 + 4 * (u >> 16));
+            if (m32(self + 0x7006C) == o2)
+                continue;
+            if (!(gcall(m32(m32(o2) + 0x98), 0, {}, regs().set(ECX, o2)) & 0xFF))
+                continue;
+            if (!(gcall(m32(m32(o2) + 0xA0), 0, {}, regs().set(ECX, o2)) & m32(self + 0x70070)))
+                continue;
+            m32(COPY) = m32(POS);
+            m32(COPY + 4) = m32(POS + 4);
+            m32(COPY + 8) = m32(POS + 8);
+            gcall(0x000DB560, 4, {sp + 0x4C}, regs().set(EAX, COPY).set(ECX, m32(m32(sp + 0x30) + 0x20) + 0xC));
+            mf(POS + 8) = (float)fpop();
+            if (gcall(0x000DAC30, 8, {o2 + 0x70, POS}, regs().set(ESI, m32(self + 0x7006C) + 0x70)) & 0xFF)
+                bl = true;
+        }
+    }
+    g_ebx = sebx; g_ecx = secx; g_edx = sedx; g_esi = sesi; g_edi = sedi; g_eax = seax; g_ebp = sebp;
+    return bl;
+}
+
+/* Can a unit walk straight from a to b (world x,y)? Every grid cell the segment touches must be
+ * free (a supercover walk: where it passes exactly through a corner, both side cells count). */
+static bool PathLineClear(uint32_t self, float ax, float ay, float bx, float by)
+{
+    uint32_t sm = m32(GSectionMgr_pThe);
+    double ox = mf(sm + 0x4C), oy = mf(sm + 0x50);
+    double x0 = ax + ox, y0 = ay + oy, x1 = bx + ox, y1 = by + oy;
+    int cx = (int)std::floor(x0), cy = (int)std::floor(y0);
+    const int ex = (int)std::floor(x1), ey = (int)std::floor(y1);
+    double dx = x1 - x0, dy = y1 - y0;
+    int sx = dx > 0 ? 1 : (dx < 0 ? -1 : 0), sy = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+    double tdx = sx ? std::fabs(1.0 / dx) : 1e30, tdy = sy ? std::fabs(1.0 / dy) : 1e30;
+    double tx = sx > 0 ? (cx + 1 - x0) * tdx : (sx < 0 ? (x0 - cx) * tdx : 1e30);
+    double ty = sy > 0 ? (cy + 1 - y0) * tdy : (sy < 0 ? (y0 - cy) * tdy : 1e30);
+    auto blocked = [&](int x, int y) {
+        if (x < 0 || y < 0) return true;
+        return PathCellBlocked(self, ((uint32_t)y << 16) | (uint32_t)x);
+    };
+    for (int guard = 0; guard < 4096; guard++) {
+        if (blocked(cx, cy))
+            return false;
+        if (cx == ex && cy == ey)
+            return true;
+        if (std::fabs(tx - ty) < 1e-9) {                   /* through a corner: both side cells */
+            if (blocked(cx + sx, cy) || blocked(cx, cy + sy))
+                return false;
+            cx += sx; cy += sy; tx += tdx; ty += tdy;
+        } else if (tx < ty) {
+            cx += sx; tx += tdx;
+        } else {
+            cy += sy; ty += tdy;
+        }
+    }
+    return false;
+}
+
+/* String-pulling over a finished path stack's points [lo, hi] (point lo is reached last): keep a
+ * point only when the unit cannot walk straight past it. Writes the kept points back in order and
+ * returns how many were removed. */
+static int PathSmooth(uint32_t self, uint32_t path, int lo, int hi)
+{
+    if (hi - lo < 2)
+        return 0;
+    uint32_t pts = m32(path);
+    std::vector<int> keep;
+    keep.push_back(hi);                                     /* walk from the unit's end */
+    int cur = hi;
+    while (cur > lo) {
+        int next = cur - 1;
+        for (int j = lo; j < cur - 1; j++) {                /* the farthest point still in sight */
+            if (PathLineClear(self, mf(pts + 12 * cur), mf(pts + 12 * cur + 4), mf(pts + 12 * j), mf(pts + 12 * j + 4))) {
+                next = j;
+                break;
+            }
+        }
+        keep.push_back(next);
+        cur = next;
+    }
+    const int removed = (hi - lo + 1) - (int)keep.size();
+    if (!removed)
+        return 0;
+    std::vector<uint32_t> buf;
+    for (int i = (int)keep.size() - 1; i >= 0; i--)        /* back to stored order: lo first */
+        for (int w = 0; w < 3; w++)
+            buf.push_back(m32(pts + 12 * keep[i] + 4 * w));
+    const int last = (int)m32(path + 4);
+    for (int j = hi + 1; j <= last; j++)                    /* what follows hi moves down */
+        for (int w = 0; w < 3; w++)
+            buf.push_back(m32(pts + 12 * j + 4 * w));
+    for (size_t i = 0; i < buf.size(); i++)
+        m32(pts + 12 * (uint32_t)lo + 4 * (uint32_t)i) = buf[i];
+    m32(path + 4) = (uint32_t)(last - removed);
+    return removed;
+}
+
 } // namespace avpe
+
+extern "C" int avpe_pathfix_on(void) { return avpe::PathFixOption(); }
+
 
 extern "C" {
 void sub_00118D70(void)
@@ -1453,6 +1614,10 @@ loc_0011905E: ;
     eax = eax - edx;
     MEM32(esp + 0x50) = eax;
     MEM32(ecx + 0x10) = ebx;
+    if (avpe_pathfix_on()) {                                /* PC option: octile distance, not Manhattan */
+        double _a = fp_top(), _b = (double)SMEM32(esp + 0x50);
+        fp_top() = (_a > _b ? _a : _b) + 0.41421356237309515 * (_a < _b ? _a : _b);
+    } else
     fp_top() = RECOMP_FP_PC(fp_top() + (double)SMEM32(esp + 0x50)); /* fiadd dword ptr [esp + 0x50] */
     MEM8(ecx + 9) = 0;
     MEM8(ecx + 8) = 0;
@@ -1617,6 +1782,8 @@ loc_00119200: ;
     fp_push(MEMF(0x251F28)); /* fld float */
 
 loc_00119235: ;
+    if (avpe_pathfix_on() && (eax & 0xFFFF) != (MEM32(esp + 0x18) & 0xFFFF) && (eax >> 16) != (MEM32(esp + 0x18) >> 16))
+        fp_top() = fp_top() + 1.2426406871192852;           /* PC option: a diagonal step costs 3*sqrt(2) */
     edi = MEM32(0x2CC2F8);
     fp_top() = RECOMP_FP_PC(fp_top() + MEMF(esi)); /* fadd dword ptr [esi] */
     ecx = eax;
@@ -1658,7 +1825,7 @@ loc_00119235: ;
     goto loc_001192B9;
 
 loc_001192A4: ;
-    fp_push(MEMF(0x2069E4)); /* fld float */
+    fp_push(avpe_pathfix_on() ? 1e-4 : (double)MEMF(0x2069E4)); /* fld float (PC option: any real gain) */
     fp_top() = RECOMP_FP_PC(fp_top() + fp_st1()); /* fadd st(1) */
     g_fp_cmp = RECOMP_FCMP(fp_top(), MEMF(ecx)); g_fp_cc = RECOMP_FCMP_CC(g_fp_cmp); fp_pop(); /* fcomp dword ptr [ecx] */
     eax = (eax & 0xFFFF0000u) | (uint32_t)(uint16_t)(((g_fp_top & 7u) << 11) | g_fp_cc); /* fnstsw ax <- fpu status */
@@ -1698,6 +1865,10 @@ loc_001192B9: ;
     MEM32(esp + 0x50) = edi;
     MEM32(esp + 0x50) = eax;
     edx = edi;
+    if (avpe_pathfix_on()) {                                /* PC option: octile distance, not Manhattan */
+        double _a = fp_top(), _b = (double)SMEM32(esp + 0x50);
+        fp_top() = (_a > _b ? _a : _b) + 0.41421356237309515 * (_a < _b ? _a : _b);
+    } else
     fp_top() = RECOMP_FP_PC(fp_top() + (double)SMEM32(esp + 0x50)); /* fiadd dword ptr [esp + 0x50] */
     if (0x10) _cf = (int)(((edx) >> ((0x10) - 1)) & 1);
     edx = edx >> 0x10;
