@@ -588,7 +588,7 @@ uint32_t CPathFinder_BuildPath(uint32_t self, uint32_t old, uint32_t end, uint32
         if (mf(last) == mf(up) && mf(last + 4) == mf(up + 4) && mf(last + 8) == mf(up + 8))
             m32(path + 4) = m32(path + 4) - 1;
     }
-    if (PathFixOption()) {                                  /* PC option: drop corners a straight line passes */
+    if (PathFixOption() & 2) {                              /* PC option: drop corners a straight line passes */
         int hi = kEnd - 1;
         if ((int)m32(path + 4) < hi)                        /* a local path's own end point was dropped */
             hi = (int)m32(path + 4);
@@ -699,8 +699,8 @@ int32_t CPathFinder_GetSuccessors(uint32_t self, uint32_t cell, uint32_t maskslo
  * straight line (the same blocked-cell rules the search used). notes: avpe/notes/pathfinding_review.md */
 static int PathFixOption()
 {
-    static int on = -1;
-    if (on < 0) { const char *e = getenv("AVPE_PC_PATHFIX"); on = e && atoi(e) > 0; }
+    static int on = -1;                                     /* bits: 1 the search's costs, 2 smoothing */
+    if (on < 0) { const char *e = getenv("AVPE_PC_PATHFIX"); on = e ? atoi(e) & 3 : 0; }
     return on;
 }
 
@@ -833,7 +833,7 @@ static int PathSmooth(uint32_t self, uint32_t path, int lo, int hi)
 
 } // namespace avpe
 
-extern "C" int avpe_pathfix_on(void) { return avpe::PathFixOption(); }
+extern "C" int avpe_pathfix_on(void) { return avpe::PathFixOption() & 1; }
 
 
 extern "C" {

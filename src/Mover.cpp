@@ -1509,6 +1509,13 @@ static uint32_t Blocked(GUnitMover *m, const CVector *pos, uint32_t ret)
  * blocks: tell the unit (NotifyCollision) and, unless scooching, aim the
  * scooch at the collision point (m_CollisionAngle, relative to the
  * heading). */
+static bool UnstickOption()
+{
+    static int on = -1;
+    if (on < 0) { const char *e = getenv("AVPE_PC_PATHFIX"); on = e && (atoi(e) & 4); }
+    return on;
+}
+
 int32_t GUnitMover::DoCollisionCheck()
 {
     GuestFrame frame(0x1C);
@@ -1518,10 +1525,25 @@ int32_t GUnitMover::DoCollisionCheck()
     m_hBlocker = Blocked(this, &m_Velocity, F);
     if (m_hBlocker) {
         result = 2;
+        /* PC option (AVPE_PC_PATHFIX bit 4, off by default): two units of one side whose bodies
+         * already overlap block every step either of them tries, so in the original they back off
+         * (extract) toward a clear spot, fail, and repeat for minutes: groupmates locked in pairs,
+         * "caught behind" (tester report; notes/pathfinding_review.md). With the option a unit
+         * that already overlaps a unit of its own side may step past that one unit; anything else
+         * still blocks. */
+        if (UnstickOption() && m_hBlocker != 0xFFFFFFFFu && !((m_hBlocker ^ m32(m_Unit + 0x18)) & 0xFFFFu)
+            && Blocked(this, &m_Pos, F + 0x18) == m_hBlocker) {
+            m_hBlocker = 0;
+            result = 0;
+        }
     } else {
         m_hBlocker = Blocked(this, &m_Pos, F);
         if (m_hBlocker)
             result = 3;
+        if (result == 3 && UnstickOption() && m_hBlocker != 0xFFFFFFFFu && !((m_hBlocker ^ m32(m_Unit + 0x18)) & 0xFFFFu)) {
+            m_hBlocker = 0;                             /* overlapping a friend, next step clear: go */
+            result = 0;
+        }
     }
     if (m_hBlocker != 0xFFFFFFFFu && m_hBlocker) {
         GuestPush saves2{g_esi};                           /* push esi */
