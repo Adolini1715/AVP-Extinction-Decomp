@@ -259,6 +259,9 @@ void InitRows(State &st, int dw, int dh)
     st.rows.push_back(fps);
     std::string mv = ini.Get("AVPE_MOVIES", "1");
     st.rows.push_back(Row{"Movies", {"On", "Off"}, (mv == "0" || mv == "n" || mv == "N") ? 1 : 0});
+    /* improved pathfinding (AVPE_PC_PATHFIX, off by default): 5 = better routes (bit 1) and groupmates
+     * that overlap no longer lock each other (bit 4); src/rendminimap.cpp, src/Mover.cpp */
+    st.rows.push_back(Row{"Pathfinding", {"Original", "Experimental"}, atoi(ini.Get("AVPE_PC_PATHFIX", "0").c_str()) > 0 ? 1 : 0});
     st.record = ini.Get("AVPE_RECORD", "0") == "1";
 }
 
@@ -275,11 +278,12 @@ void SaveRows(State &st)
     ini.Set("AVPE_PC_WIDEHUD", st.rows[2].cur == 1 ? "0" : "1");
     ini.Set("AVPE_PC_FPS", std::to_string(kFps[st.rows[3].cur]));
     ini.Set("AVPE_MOVIES", st.rows[4].cur == 1 ? "0" : "1");
+    ini.Set("AVPE_PC_PATHFIX", st.rows[5].cur == 1 ? "5" : "0");
     ini.Set("AVPE_RECORD", st.record ? "1" : "0");
     ini.Save();
     /* the game reads the environment first (main_*.c loads avpe.ini into it) */
     const char *keys[] = {"AVPE_PC_FULLSCREEN", "AVPE_PC_EXCLUSIVE", "AVPE_PC_RES", "AVPE_PC_SIZE", "AVPE_PC_WIDE", "AVPE_PC_WIDEHUD",
-                          "AVPE_PC_FPS", "AVPE_MOVIES", "AVPE_RECORD"};
+                          "AVPE_PC_FPS", "AVPE_MOVIES", "AVPE_RECORD", "AVPE_PC_PATHFIX"};
     for (const char *k : keys) {
         std::string v = ini.Get(k);
 #ifdef _WIN32
@@ -298,7 +302,7 @@ Rect RPlay() { return {kL, 176, kW, 68}; }
 Rect RRow(int i) { return {kL, 288 + i * 44.f, kW, 38}; }
 Rect RPrev(int i) { Rect r = RRow(i); return {r.x + r.w - 5 - 28 - 130 - 28, r.y + 5, 28, 28}; }
 Rect RNext(int i) { Rect r = RRow(i); return {r.x + r.w - 5 - 28, r.y + 5, 28, 28}; }
-Rect RRecord() { return {kL, 512, kW, 58}; }
+Rect RRecord() { return {kL, 556, kW, 58}; }       /* below the six rows (288 + 6 * 44) */
 Rect RLink(int i) { static const float x[] = {kL, kL + 96, kL + 196}; static const float w[] = {82, 86, 62}; return {x[i], 650, w[i], 22}; }
 
 int HitTest(const State &st, float x, float y)
