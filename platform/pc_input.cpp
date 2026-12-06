@@ -1142,15 +1142,47 @@ static void Sample()
      * (GAvPPointer::Input_UpdatePosition returns at once); the Xbox had no
      * mouse, so nothing switched it back and the mouse stayed dead until the
      * level was reloaded. Moving the mouse now takes the pointer back, where
-     * it is (type 2, not centred), as the game's own mouse switch does. */
-    if (m32(0x002F6990) && !MenuMouseActive() && !(s_btnCur & 4) && (s_axisCur[0] != 0.0f || s_axisCur[1] != 0.0f)) {
+     * it is (type 2, not centred), as the game's own mouse switch does.
+     *
+     * AVPE_PC_PTRFIX (on unless 0), issue #3 ("the selection box expands and
+     * contracts over and over; Enter stops it"), the same as issue #2: after a
+     * controller's stick had made the pointer the pad cursor, a mouse click
+     * with no motion first reached the game in pad mode, which starts its pad
+     * selection: a box that grows on its own every frame (UpdateGrowBox) with
+     * the camera's input unregistered. The next mouse motion switched to the
+     * mouse (type 2) with that box still growing, and from then on its far
+     * corner was pushed out by the growth and pulled back to the pointer by
+     * every motion until the button came up. Worse, in type 2 every later
+     * press starts the growing box too (Input_PressMouse1 arms it for 1 and 2;
+     * only the type a mission starts in, 0, gives the plain drag box), so once
+     * a stick had moved, every group select did it. So the pointer goes back
+     * to type 0 (with type 2's box art), a mouse button press takes it back
+     * too, before the game sees the press, and a box the pad mode had already
+     * started becomes an ordinary drag box from here, the camera's input
+     * registered again as the pad mode's release would. */
+    static int ptrFix = -1;
+    if (ptrFix < 0) { const char *e = getenv("AVPE_PC_PTRFIX"); ptrFix = !(e && !strcmp(e, "0")); }
+    const bool mousePress = ptrFix && (s_btnCur & 3) && !(s_btnPrev & 3);
+    if (m32(0x002F6990) && !MenuMouseActive() && !(s_btnCur & 4) && (s_axisCur[0] != 0.0f || s_axisCur[1] != 0.0f || mousePress)) {
         uint32_t ptr = m32(0x002F6AEC);                     /* GAvPPointer::pThe */
         if (ptr && m32(ptr + 0x22C) == 1) {
             uint32_t ebx = g_ebx, ecx = g_ecx, edx = g_edx, esi = g_esi, edi = g_edi, eax = g_eax;
+            const bool grown = ptrFix && m8(ptr + 0x1C0) && (s_btnCur & 1) && !mousePress;
             g_edi = ptr;
             gcall(0x0002BAB0, 8, {2, 0});                   /* GAvPPointer::SetInputType(mouse, no centring) */
+            if (ptrFix)                                     /* and the type a mission starts with (0), not 2: in 2 */
+                m32(ptr + 0x22C) = 0;                       /* every press starts the growing box too (Input_PressMouse1) */
+            if (grown) {
+                m8(ptr + 0x1C0) = 0;                        /* m_bGrowBox: no more growing; the box stays a drag box */
+                float px, py;
+                if (GamePointerPos(px, py))                 /* from where the pointer is now (the growth had moved it) */
+                    for (uint32_t c : {0x190u, 0x19Cu}) { mf(ptr + c) = px; mf(ptr + c + 4) = py; }
+                if (uint32_t cam = m32(0x002F6AF4))         /* GAvPCamera::pThe: RegisterInput, as ResetPointer's pad branch */
+                    gcall(0x00028C00, 0, {}, regs().set(EAX, cam));
+            }
             g_ebx = ebx; g_ecx = ecx; g_edx = edx; g_esi = esi; g_edi = edi; g_eax = eax;
-            fprintf(stderr, "[PC] the mouse takes the pointer back from the pad cursor (frame %u)\n", g_avpe_frames);
+            fprintf(stderr, "[PC] the mouse takes the pointer back from the pad cursor%s%s (frame %u)\n",
+                    mousePress ? " (a button)" : "", grown ? ", its growing box now a drag box" : "", g_avpe_frames);
         }
     }
     SamplePad();
