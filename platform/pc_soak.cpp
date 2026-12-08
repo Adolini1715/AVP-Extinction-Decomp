@@ -61,7 +61,8 @@ namespace {
 using clk = std::chrono::steady_clock;
 
 struct Soak {
-    bool init = false, on = false, live = false, done = false;
+    bool init = false, on = false, done = false;
+    std::atomic<bool> live{false};           /* (read by the watchdog thread too) */
     double secs = 0, hang = 30, loadLimit = 180;
     clk::time_point boot, last, liveAt, winStart;
     std::vector<float> ms;
@@ -74,7 +75,10 @@ struct Soak {
     /* session recorder */
     bool session = false; std::string dir; FILE *timeline = nullptr, *events = nullptr;
     std::string level = "boot"; uint32_t seenMission = 0; int marks = 0, shots = 0, shotMax = 1280;
-    std::string shotName; bool stalled = false;
+    std::string shotName; std::atomic<bool> stalled{false};
+    std::mutex logM;                         /* events, timeline and level: the game thread and the watchdog both write */
+    std::atomic<bool> stopWatch{false}, crashing{false};
+    std::thread watch;
     std::vector<float> win; int autoShots = 0; bool auto_ = false;
 } g;
 
@@ -283,9 +287,17 @@ void Finish(const char *result, int code)
 }
 
 
+/* The log lock, or nothing while crashing (the crash may have struck while it was held: never wait). */
+static bool LockLogs(std::unique_lock<std::mutex> &lk)
+{
+    if (g.crashing.load()) return lk.try_lock();
+    lk.lock();
+    return true;
+}
 void Event(const char *fmt, ...)
 {
-    if (!g.events) return;
+    std::unique_lock<std::mutex> lk(g.logM, std::defer_lock);
+    if (!LockLogs(lk) || !g.events) return;
     double t = Since(g.boot, clk::now());
     std::fprintf(g.events, "%8.1f s  frame %-7u %-8s ", t, g_avpe_frames, g.level.c_str());
     va_list ap; va_start(ap, fmt); std::vfprintf(g.events, fmt, ap); va_end(ap);
@@ -295,7 +307,8 @@ void Event(const char *fmt, ...)
 /* The level just played: one line in levels.csv, then measuring starts over. */
 void Segment(const char *result)
 {
-    std::lock_guard<std::mutex> lk(g.m);
+    std::unique_lock<std::mutex> lk(g.m, std::defer_lock);
+    if (g.crashing.load()) { if (!lk.try_lock()) return; } else lk.lock();
     if (!g.live && g.ms.empty()) return;
     auto now = clk::now();
     double liveS = g.live ? Since(g.liveAt, now) : 0;
@@ -315,10 +328,19 @@ void Segment(const char *result)
     }
     g.ms.clear(); g.h50 = g.h100 = g.h250 = 0; g.live = false;
 }
+/* Closes the session's two open logs (before the scrub rewrites them). */
+static void CloseLogs()
+{
+    std::unique_lock<std::mutex> lk(g.logM, std::defer_lock);
+    if (!LockLogs(lk)) return;
+    if (g.events) { std::fclose(g.events); g.events = nullptr; }
+    if (g.timeline) { std::fclose(g.timeline); g.timeline = nullptr; }
+}
 void Watchdog()
 {
-    for (;;) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    while (!g.stopWatch.load()) {
+        for (int i = 0; i < 10 && !g.stopWatch.load(); i++) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        if (g.stopWatch.load()) return;
         auto now = clk::now();
         int64_t lastNs = g.lastNs.load();
         double idle = lastNs ? (std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count() - lastNs) / 1e9
@@ -360,9 +382,15 @@ void Init()
                 if (!std::strncmp(*e2, "AVPE_", 5) || !std::strncmp(*e2, "RECOMP_", 7)) std::fprintf(f, "%s\n", *e2);
             std::fclose(f);
         }
-        std::atexit([] { Segment("QUIT"); Event("session end (game closed)"); if (g.events) std::fflush(g.events); ScrubSession(g.dir); });
+        std::atexit([] {
+            g.stopWatch = true;
+            if (g.watch.joinable()) g.watch.join();
+            Segment("QUIT"); Event("session end (game closed)");
+            CloseLogs();
+            ScrubSession(g.dir);
+        });
         std::fprintf(stderr, "[SESSION] recording to %s (Ctrl+F12 marks a problem, F12 takes a picture)\n", e);
-        std::thread(Watchdog).detach();
+        g.watch = std::thread(Watchdog);
         return;
     }
     e = std::getenv("AVPE_SOAK");
@@ -430,7 +458,10 @@ extern "C" void avpe_soak_level(const char *name)
     std::string tag = p != std::string::npos ? n.substr(0, p) : n;
     if (auto d = tag.find('.'); d != std::string::npos) tag.resize(d);
     for (char &c : tag) if (c == ',' || c == ' ') c = '_';
-    g.level = tag.empty() ? "?" : tag;
+    {
+        std::lock_guard<std::mutex> lk(g.logM);
+        g.level = tag.empty() ? "?" : tag;
+    }
     Event("level load '%s'", n.c_str());
 }
 
@@ -438,9 +469,10 @@ extern "C" void avpe_soak_level(const char *name)
 extern "C" void avpe_soak_crash(const char *what)
 {
     if (!g.session) return;
+    g.crashing = true;                       /* from here no lock is waited for */
+    g.stopWatch = true;
     Event("CRASH %s", what ? what : "");
     Segment("CRASH");
-    if (g.timeline) std::fflush(g.timeline);
 }
 /* Called first thing by main (main_windows.c / main_linux.c), before the log is opened.
  * Recording is opt-in: starts a session in sessions/<date_time> (relative to the install folder) only
@@ -500,7 +532,7 @@ extern "C" const char *avpe_session_autostart(void)
     return dir.c_str();
 }
 /* The crash handler, after it has written guest.bin: scrub the folder. */
-extern "C" void avpe_session_scrub(void) { if (g.session) { if (g.events) std::fflush(g.events); ScrubSession(g.dir); } }
+extern "C" void avpe_session_scrub(void) { if (g.session) { CloseLogs(); ScrubSession(g.dir); } }
 extern "C" const char *avpe_session_dir(void) { return g.session ? g.dir.c_str() : nullptr; }
 
 /* pc_render.cpp asks once a frame whether to save a screenshot. */
@@ -589,17 +621,18 @@ extern "C" void avpe_soak_frame(void)
     if (g.session) g.win.push_back(dt);
     if (Since(g.winStart, now) >= 10.0) {
         if (g.session) {
-            if (g.timeline) {
+            std::unique_lock<std::mutex> lk(g.logM, std::defer_lock);
+            if (LockLogs(lk) && g.timeline) {
                 std::sort(g.win.begin(), g.win.end());
                 double p99 = g.win.empty() ? 0.0 : (double)g.win[std::min(g.win.size() - 1, (size_t)(0.99 * g.win.size()))];
                 unsigned h100w = 0; for (float v : g.win) if (v > 100) h100w++;
                 std::fprintf(g.timeline, "%.0f,%s,%.1f,%.1f,%.1f,%u,%u,%.0f\n", Since(g.boot, now), g.level.c_str(),
-                             g.winN / (g.winSum / 1000.0), p99, g.winWorst, h100w, g_avpe_frames, PeakMB());
+                             (g.winSum > 0 ? g.winN / (g.winSum / 1000.0) : 0.0), p99, g.winWorst, h100w, g_avpe_frames, PeakMB());
                 std::fflush(g.timeline);
             }
         } else
         std::fprintf(stderr, "[SOAK] t=%.0f s: %.1f fps, worst %.1f ms, frame %u, %.0f MB\n", Since(g.liveAt, now),
-                     g.winN / (g.winSum / 1000.0), g.winWorst, g_avpe_frames, PeakMB());
+                     (g.winSum > 0 ? g.winN / (g.winSum / 1000.0) : 0.0), g.winWorst, g_avpe_frames, PeakMB());
         g.winSum = 0; g.winN = 0; g.winWorst = 0; g.winStart = now; g.win.clear();
     }
     if (g.session) return;

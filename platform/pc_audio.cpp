@@ -276,8 +276,13 @@ static void Mix(void *, Uint8 *stream, int len)
     }
 }
 
+/* Called from the game thread (DirectSoundCreate) and the movie thread (MovieAudioPush): one at
+ * a time, so the device is opened once. Its own lock, not s_lock: opening and unpausing the
+ * device can run Mix, which takes s_lock. */
+static std::mutex s_devLock;
 static void OpenDevice()
 {
+    std::lock_guard<std::mutex> devGuard(s_devLock);
     if (s_dev) return;
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) { fprintf(stderr, "[PC] SDL audio: %s\n", SDL_GetError()); return; }
     SDL_AudioSpec want{}, have{};
@@ -308,6 +313,7 @@ void MovieAudioStop()
     std::lock_guard<std::mutex> g(s_lock);
     s_movie.clear();
     s_movieHead = 0;
+    s_movieFrac = 0;
 }
 
 static float Gain(int32_t hundredthsDb) { return hundredthsDb <= -10000 ? 0.0f : std::pow(10.0f, hundredthsDb / 2000.0f); }

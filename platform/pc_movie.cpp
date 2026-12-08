@@ -84,7 +84,7 @@ struct Movie {
     std::atomic<int64_t> startUs{0};    /* steady clock at Play, 0 before (the XDK's own start stamp, +0xB0) */
     std::string name;
     uint64_t ticket = 0;                /* creation order: movies play one at a time, in this order */
-    bool played = false;                /* Play ran (its turn was taken and given back there) */
+    std::atomic<bool> played{false};    /* Play ran (its turn was taken and given back there); read by the game thread */
 };
 constexpr uint32_t kHandle = 0x7E000000u;
 std::shared_ptr<Movie> s_movies[4];   /* shared: the game thread can still be reading a movie's clock
@@ -205,6 +205,15 @@ void Play(Movie *m)
     auto now = [&] { return std::chrono::duration<double>(clock::now() - t0).count(); };
     AVPacket *pkt = av_packet_alloc();
     AVFrame *fr = av_frame_alloc();
+    if (!pkt || !fr) {                                    /* out of memory: no movie (the game carries on as if it ended) */
+        av_frame_free(&fr);
+        av_packet_free(&pkt);
+#ifdef _WIN32
+        timeEndPeriod(1);
+#endif
+        fprintf(stderr, "[MOVIE] %s: out of memory, not played\n", m->name.c_str());
+        return;
+    }
     std::deque<std::pair<double, AVFrame *>> pics;       /* decoded, waiting for their time */
     ClearQueue();
     s_active = true;
@@ -216,7 +225,7 @@ void Play(Movie *m)
     double lastVideo = 0, audioSecs = 0;              /* how far each stream really goes (the header's duration does not: EALogo says 14.8 s, plays 5.1) */
     auto drainVideo = [&] {
         while (m->vdec && avcodec_receive_frame(m->vdec, fr) >= 0) {
-            pics.emplace_back(Seconds(fr->best_effort_timestamp, m->fmt->streams[m->vs]), av_frame_clone(fr));
+            if (AVFrame *cl = av_frame_clone(fr)) pics.emplace_back(Seconds(fr->best_effort_timestamp, m->fmt->streams[m->vs]), cl);
             av_frame_unref(fr);
         }
     };
@@ -276,8 +285,8 @@ std::string HostPath(uint32_t guestName)
 #ifdef _WIN32
     wchar_t w[1024] = {};
     if (!xbox_translate_path(xp, w, 1024)) return "";
-    char u[3072];
-    WideCharToMultiByte(CP_UTF8, 0, w, -1, u, sizeof u, nullptr, nullptr);
+    char u[3072] = {};
+    if (!WideCharToMultiByte(CP_UTF8, 0, w, -1, u, sizeof u, nullptr, nullptr)) return "";
     return u;
 #else
     char p[1024] = {};

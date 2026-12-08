@@ -66,12 +66,18 @@ struct Ini {
             fclose(f);
         }
     }
-    void Save() const
+    void Save() const            /* written beside, then swapped in: a crash or full disk never leaves half a file */
     {
-        if (FILE *f = fopen("avpe.ini", "w")) {
-            for (auto &l : lines) fprintf(f, "%s\n", l.c_str());
-            fclose(f);
-        }
+        FILE *f = fopen("avpe.ini.tmp", "w");
+        if (!f) return;
+        for (auto &l : lines) fprintf(f, "%s\n", l.c_str());
+        const bool ok = fflush(f) == 0 && !ferror(f);
+        if (fclose(f) != 0 || !ok) { remove("avpe.ini.tmp"); return; }
+#ifdef _WIN32
+        if (!MoveFileExA("avpe.ini.tmp", "avpe.ini", MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) remove("avpe.ini.tmp");
+#else
+        if (rename("avpe.ini.tmp", "avpe.ini") != 0) remove("avpe.ini.tmp");
+#endif
     }
 };
 
@@ -506,7 +512,8 @@ void Tell(SDL_Window *w, const std::string &msg)
 /* true: the installer is running the update (the launcher closes) */
 bool StartUpdate(SDL_Window *w, std::string drop)
 {
-    while (drop.size() > 1 && (drop.back() == '/' || drop.back() == '\\')) drop.pop_back();
+    while (drop.size() > 1 && (drop.back() == '/' || drop.back() == '\\')
+           && !(drop.size() == 3 && drop[1] == ':')) drop.pop_back();       /* (a drive root keeps its slash: "D:\\") */
     const std::string root = PackageRoot(), py = Python(root);
     fprintf(stderr, "[LAUNCHER] dropped: %s\n", drop.c_str());
     if (root.empty() || !IsPackage(root) || !IsFile(py)) {
@@ -645,6 +652,10 @@ extern "C" int avpe_launcher_run(const char *build)
     cv.px.assign((size_t)pw * ph * 4, 0);
     std::vector<uint8_t> bg = LoadBackground(pw, ph);
     SDL_Texture *tex = SDL_CreateTexture(rd, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, pw, ph);
+    if (!tex) {
+        fprintf(stderr, "[LAUNCHER] texture: %s\n", SDL_GetError());
+        SDL_DestroyRenderer(rd); SDL_DestroyWindow(win); SDL_QuitSubSystem(SDL_INIT_VIDEO); return -1;
+    }
     const char *shot = getenv("AVPE_LAUNCHER_SHOT");
     if (shot && getenv("AVPE_LAUNCHER_SHOT_CONTROLS")) st.controls = true;   /* (tests: the controls panel open) */
     int result = 0;
@@ -715,6 +726,7 @@ extern "C" int avpe_launcher_run(const char *build)
     if (!shot) SaveRows(st);
     SDL_FreeCursor(hand);
     SDL_FreeCursor(arrow);
+    SDL_EventState(SDL_DROPFILE, SDL_DISABLE);              /* the game does not take dropped files */
     SDL_DestroyTexture(tex);
     SDL_DestroyRenderer(rd);
     SDL_DestroyWindow(win);
