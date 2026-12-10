@@ -59,6 +59,7 @@ enum : uint32_t {
     kClassAvPMenu    = 0x003052B8,   /* GAvPMenu: the mission HUD (GMarineUI, GAlienUI, ...) */
     kClassMiniMap    = 0x00305E34,   /* GMiniMap */
     kClassMiniMapBtn = 0x00305330,   /* GMiniMapButton */
+    kClassLoadGame   = 0x00306274,   /* GLoadGameMenu (GSaveGameMenu derives from it) */
     kVtMenuItem      = 0x00214C64,   /* plain GMenuItem: frames, bars, highlights, list columns */
     kVtInterfacePanel = 0x0022264C,  /* GInterfaceButton: the HUD's unit panel, a container */
     kVtMeshWorkspace = 0x00206940,
@@ -76,6 +77,7 @@ enum { KindItem = 1, KindMenu = 2, KindPointer = 4, KindHint = 8, KindBaseMenu =
 static bool s_active;                                       /* the menu mouse is on */
 static uint32_t s_pressed;                                  /* handle of the item the left button went down on */
 static bool s_clickA;
+static bool s_slotA;                                        /* a save list slot was clicked: A, held with the button */
 static uint16_t s_holdStep;                                 /* d-pad step repeated while a slider's bar is held */
 static uint32_t s_holdFrames;                                       /* a click on a screen with nothing to point at: A */
 static int s_log = -1;
@@ -165,6 +167,21 @@ static bool Focusable(uint32_t o)
 {
     uint32_t f = m32(o + 0x10C);
     return (f & (ItemDisplayed | ItemEnabled)) == (ItemDisplayed | ItemEnabled) && !(f & ItemSubItem);
+}
+
+/* A slot of the Save or Load list: the item's menu is a GLoadGameMenu
+ * (GSaveGameMenu derives from it). Those menus act on the pad's A
+ * (ItemActivated with "ActivateFocused": the save menu saves into the
+ * focused slot, asking to overwrite a used one), while the slot's own
+ * Activate runs GLoadGameMenu's load of that slot: from the Save menu a
+ * click loaded the clicked slot ("Load Failed" on an empty one) instead of
+ * saving. A click on a slot focuses it and presses A, as the pad does. */
+static bool InSaveList(uint32_t o)
+{
+    for (int n = 0; o && n < 8; n++, o = m32(o + 0xC))
+        if ((Kind(o) & KindMenu) && (uint8_t)vcall(o, VS_IsDerivedFromClassId, 4, {m32(kClassLoadGame)}))
+            return true;
+    return false;
 }
 
 /* What is under a point of the game's screen (the last drawn on top):
@@ -453,7 +470,7 @@ bool MenuMouseTakesClick() { return !s_active && s_hudSwallow; }
 
 bool MenuMouseActive() { return s_active; }
 bool OrderingMenuUp() { return s_ordering; }
-bool MenuMouseClickA() { return s_active && s_clickA; }
+bool MenuMouseClickA() { return s_active && (s_clickA || s_slotA); }
 
 /* Once a frame, from Poll, before the game reads its input. (x, y): the
  * cursor in the game's screen coordinates; wheel: notches (up positive). */
@@ -476,6 +493,7 @@ void MenuMouseFrame(float x, float y, bool moved, uint8_t buttons, uint8_t prevB
     if (active != s_active) {
         s_active = active;
         s_pressed = 0;
+        s_slotA = false;
         s_taps = 0;
         if (!getenv("AVPE_PC_NOGRAB"))
             SDL_SetRelativeMouseMode(active ? SDL_FALSE : SDL_TRUE);
@@ -514,6 +532,9 @@ void MenuMouseFrame(float x, float y, bool moved, uint8_t buttons, uint8_t prevB
             Tap(s_holdStep);
             if (Log()) fprintf(stderr, "[PCMENU] step %s %X (frame %u)\n", x < (hit.rect.x0 + hit.rect.x1) / 2.0f ? "left" : "right",
                                m32(hit.row + 0x18), g_avpe_frames);
+        } else if (!hit.hint && InSaveList(hit.row)) {
+            s_slotA = true;                                 /* focused above; A from the next pad sample */
+            if (Log()) fprintf(stderr, "[PCMENU] slot %X: A (frame %u)\n", m32(hit.row + 0x18), g_avpe_frames);
         } else {
             uint32_t o = hit.hint ? hit.item : hit.row;
             s_pressed = m32(o + 0x18);
@@ -532,7 +553,7 @@ void MenuMouseFrame(float x, float y, bool moved, uint8_t buttons, uint8_t prevB
         s_clickA = !any;
     }
     if (!(buttons & 1))
-        s_clickA = false;
+        s_clickA = s_slotA = false;
     if (!(buttons & 1) || !hit.row || hit.item == hit.row || !(Kind(hit.row) & KindSlider))
         s_holdStep = 0;
     else if (s_holdStep && ++s_holdFrames >= 15 && !s_taps)
